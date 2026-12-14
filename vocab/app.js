@@ -1,7 +1,75 @@
 (function () {
   "use strict";
 
-  const LESSONS = window.TEXTBOOK_LESSONS || [];
+  const COURSE_DATA = {
+    b1: (window.COURSE_LESSONS && window.COURSE_LESSONS.b1) || [],
+    b2: [],
+    i1: window.TEXTBOOK_LESSONS || []
+  };
+
+  const COURSES = [
+    {
+      id: "b1",
+      badgeClass: "badge-b1",
+      badge: { ru: "Уровень 1 · 1–16", uk: "Рівень 1 · 1–16", en: "Level 1 · 1–16", ko: "1급 · 1~16과" },
+      titleKo: "초급 1",
+      sub: { ru: "Начальный 1 (1-1 · 1-2)", uk: "Початковий 1 (1-1 · 1-2)", en: "Beginner 1 (1-1 · 1-2)", ko: "초급 1 과정 (1-1 · 1-2)" },
+      desc: {
+        ru: "Базовая грамматика 16 уроков + словарь с примерами и озвучкой (уроки 5, 6, 10, 14, 16; остальные скоро).",
+        uk: "Базова граматика 16 уроків + словник із прикладами та озвучкою (уроки 5, 6, 10, 14, 16; інші скоро).",
+        en: "16-lesson beginner grammar + vocabulary with examples & native audio (Lessons 5, 6, 10, 14, 16 live).",
+        ko: "1~16과 핵심 문법 + 5·6·10·14·16과 어휘·예문·원어민 음성 (나머지 과 순차 추가)."
+      },
+      status: "live",
+      defaultLessonId: 5
+    },
+    {
+      id: "b2",
+      badgeClass: "badge-b2",
+      badge: { ru: "Уровень 2", uk: "Рівень 2", en: "Level 2", ko: "2급" },
+      titleKo: "초급 2",
+      sub: { ru: "Начальный 2", uk: "Початковий 2", en: "Beginner 2", ko: "초급 2 과정" },
+      desc: {
+        ru: "Курс начального 2 уровня находится в подготовке и скоро будет добавлен.",
+        uk: "Курс початкового 2 рівня готується та скоро буде доданий.",
+        en: "Beginner 2 textbook vocabulary & audio course is coming soon.",
+        ko: "초급 2 교재 어휘·예문·음성 과정이 곧 추가될 예정입니다."
+      },
+      status: "soon",
+      defaultLessonId: 1
+    },
+    {
+      id: "i1",
+      badgeClass: "badge-i1",
+      badge: { ru: "Уровень 3 · 1–15", uk: "Рівень 3 · 1–15", en: "Level 3 · 1–15", ko: "3급 · 1~15과" },
+      titleKo: "중급 1",
+      sub: { ru: "Средний 1 (Уроки 1–15)", uk: "Середній 1 (Уроки 1–15)", en: "Intermediate 1 (Lessons 1–15)", ko: "중급 1 과정 (1~15과)" },
+      desc: {
+        ru: "400 слов, 400 примеров с озвучкой, грамматика и заметки о нюансах (참가/참석, 헷갈리다/착각하다 и др.).",
+        uk: "400 слів, 400 прикладів з озвучкою, граматика та нотатки про нюанси.",
+        en: "400 words, 400 voiced examples, grammar summaries, and nuance notes across all 15 lessons.",
+        ko: "1~15과 전체 400단어, 400개 예문·원어민 음성, 문법 및 어휘 뉘앙스 노트 완비."
+      },
+      status: "live",
+      defaultLessonId: 1
+    },
+    {
+      id: "topik2",
+      badgeClass: "badge-topik",
+      badge: { ru: "TOPIK II · 3–6급", uk: "TOPIK II · 3–6급", en: "TOPIK II · Lv 3–6", ko: "TOPIK II · 3~6급" },
+      titleKo: "TOPIK II",
+      sub: { ru: "Подготовка к TOPIK II (45 дней)", uk: "Підготовка до TOPIK II (45 днів)", en: "TOPIK II 45-Day Master", ko: "TOPIK II 45일 어휘·문법 마스터" },
+      desc: {
+        ru: "45-дневная программа TOPIK II: лексика, 93 грамматики, чтение и пробные тесты.",
+        uk: "45-денна програма TOPIK II: лексика, 93 граматики, читання та пробні тести.",
+        en: "45-day TOPIK II program with vocabulary, 93 grammar patterns, readings, and practice exams.",
+        ko: "TOPIK II 45일 필수 어휘, 중급 문법 93개, 읽기 지문 및 실전 모의고사."
+      },
+      status: "external",
+      url: "https://ness-96.github.io/TOPIK2/"
+    }
+  ];
+
   const STORAGE_KEY = "korean_textbook_vocab_v1";
 
   const FLAGS = {
@@ -21,8 +89,17 @@
   const UI = {
     ru: {
       brand: "Корейский словарь",
+      hubEyebrow: "GAGA KOREAN · СЛОВАРЬ",
+      hubTitle: "Выберите курс для изучения",
+      hubDesc: "Слова, примеры, озвучка носителя, карточки и тесты — всё в одном месте.",
+      backToHub: "← Все курсы",
+      statusLive: "Доступно",
+      statusSoon: "Скоро",
+      statusExternal: "Открыть →",
+      openCourse: "Начать →",
+      noVocabYet: "Список слов для этого урока скоро будет добавлен. Вы можете изучить грамматику выше!",
       overall: "Общий прогресс",
-      allLessons: "Уроки 1–15",
+      allLessons: "Все уроки",
       bookmarks: "Избранное",
       lessonPrefix: "Урок",
       wordsUnit: "слов",
@@ -63,8 +140,17 @@
     },
     uk: {
       brand: "Корейський словник",
-      overall: "Загальний прогрес",
-      allLessons: "Уроки 1–15",
+      hubEyebrow: "GAGA KOREAN · СЛОВНИК",
+      hubTitle: "Оберіть курс для навчання",
+      hubDesc: "Слова, приклади, озвучка носія, картки та тести — усе в одному місці.",
+      backToHub: "← Усі курси",
+      statusLive: "Доступно",
+      statusSoon: "Скоро",
+      statusExternal: "Відкрити →",
+      openCourse: "Почати →",
+      noVocabYet: "Список слів для цього уроку скоро буде додано. Ви можете переглянути граматику вище!",
+      overall: "Загальний прогресс",
+      allLessons: "Усі уроки",
       bookmarks: "Обране",
       lessonPrefix: "Урок",
       wordsUnit: "слів",
@@ -105,8 +191,17 @@
     },
     en: {
       brand: "Korean Textbook Vocab",
+      hubEyebrow: "GAGA KOREAN · VOCABULARY HUB",
+      hubTitle: "Choose Your Korean Course",
+      hubDesc: "Study vocabulary, real examples, native Korean audio, flashcards, and quizzes in one place.",
+      backToHub: "← All Courses",
+      statusLive: "Available",
+      statusSoon: "Coming Soon",
+      statusExternal: "Open →",
+      openCourse: "Start →",
+      noVocabYet: "Vocabulary for this lesson will be added soon. Check out the grammar summary above!",
       overall: "Overall Progress",
-      allLessons: "Lessons 1–15",
+      allLessons: "All Lessons",
       bookmarks: "Starred",
       lessonPrefix: "Lesson",
       wordsUnit: "words",
@@ -146,9 +241,18 @@
       saved: "Saved"
     },
     ko: {
-      brand: "한국어 중급 단어장",
+      brand: "한국어 단어장",
+      hubEyebrow: "GAGA KOREAN · 어휘 학습 센터",
+      hubTitle: "학습할 과정을 선택하세요",
+      hubDesc: "단어·예문·원어민 발음·플래시카드·퀴즈를 한곳에서 학습할 수 있습니다.",
+      backToHub: "← 전체 코스 선택",
+      statusLive: "학습 가능",
+      statusSoon: "준비 중",
+      statusExternal: "이동 →",
+      openCourse: "학습하기 →",
+      noVocabYet: "이 과의 어휘 목록은 곧 추가될 예정입니다. 위의 핵심 문법 요약을 먼저 확인해 보세요!",
       overall: "전체 암기 진도",
-      allLessons: "1~15과",
+      allLessons: "전체 과",
       bookmarks: "즐겨찾기",
       lessonPrefix: "과",
       wordsUnit: "단어",
@@ -198,11 +302,18 @@
   }
 
   const saved = loadStore();
+  function getInitialCourseFromHash() {
+    const h = (window.location.hash || "").replace("#", "").trim();
+    if (h === "b1" || h === "i1") return h;
+    return null;
+  }
+
   const state = {
     lang: saved.lang || "ru",
     theme: saved.theme || "light",
     ttsRate: saved.ttsRate || 1.0,
-    lessonId: saved.lessonId || 1,
+    courseId: getInitialCourseFromHash(), // null = Hub menu, 'b1' | 'i1'
+    lessonByCourse: saved.lessonByCourse || { b1: 5, i1: saved.lessonId || 1 },
     sidebarMode: "lessons", // 'lessons' | 'starred'
     tab: "study",
     mastered: new Set(saved.mastered || []),
@@ -236,7 +347,7 @@
         lang: state.lang,
         theme: state.theme,
         ttsRate: state.ttsRate,
-        lessonId: state.lessonId,
+        lessonByCourse: state.lessonByCourse,
         mastered: Array.from(state.mastered),
         starred: Array.from(state.starred),
         writing: state.writing
@@ -245,13 +356,23 @@
   }
 
   function t() { return UI[state.lang] || UI.ru; }
-  function allWords() { return LESSONS.flatMap(l => l.words.map(w => ({ ...w, lessonId: l.id }))); }
-  function currentLesson() { return LESSONS.find(l => l.id === state.lessonId) || LESSONS[0]; }
+  function currentCourseMeta() { return COURSES.find(c => c.id === state.courseId) || COURSES[2]; }
+  function currentLessons() { return COURSE_DATA[state.courseId] || []; }
+  function currentLessonId() {
+    const meta = currentCourseMeta();
+    return state.lessonByCourse[state.courseId] || meta.defaultLessonId || 1;
+  }
+  function allWords() { return currentLessons().flatMap(l => l.words.map(w => ({ ...w, lessonId: l.id }))); }
+  function currentLesson() {
+    const ls = currentLessons();
+    return ls.find(l => l.id === currentLessonId()) || ls[0];
+  }
   function activeWords() {
     if (state.sidebarMode === "starred") {
       return allWords().filter(w => state.starred.has(w.id));
     }
-    return currentLesson().words;
+    const l = currentLesson();
+    return l ? l.words : [];
   }
 
   function getMeaning(w) {
@@ -355,13 +476,17 @@
   function applyTheme() {
     document.documentElement.setAttribute("data-theme", state.theme);
     document.documentElement.setAttribute("lang", state.lang);
-    document.getElementById("themeBtn").textContent = state.theme === "dark" ? "☀️" : "🌙";
+    const icon = state.theme === "dark" ? "☀️" : "🌙";
+    document.getElementById("themeBtn").textContent = icon;
+    const hubTheme = document.getElementById("hubThemeBtn");
+    if (hubTheme) hubTheme.textContent = icon;
     document.getElementById("speedBtn").textContent = `🔊 ${state.ttsRate.toFixed(1)}x`;
   }
 
-  function renderLangDropdown() {
-    const btn = document.getElementById("langBtn");
-    const menu = document.getElementById("langMenu");
+  function renderLangDropdownInto(btnId, menuId) {
+    const btn = document.getElementById(btnId);
+    const menu = document.getElementById(menuId);
+    if (!btn || !menu) return;
     const cur = LANG_META.find(m => m.code === state.lang) || LANG_META[0];
     btn.innerHTML = `${FLAGS[cur.code]} <span>${cur.label}</span> ▾`;
     menu.innerHTML = LANG_META.map(m => `
@@ -379,9 +504,103 @@
     });
   }
 
+  function renderLangDropdown() {
+    renderLangDropdownInto("langBtn", "langMenu");
+    renderLangDropdownInto("hubLangBtn", "hubLangMenu");
+  }
+
+  function openCourse(courseId) {
+    state.courseId = courseId;
+    state.sidebarMode = "lessons";
+    state.tab = "study";
+    state.catFilter = "all";
+    state.statusFilter = "all";
+    state.search = "";
+    state.fcIndex = 0;
+    state.fcFlipped = false;
+    state.fcDeck = [];
+    state.quizDeck = [];
+    state.writingWordIds = [];
+    if (window.location.hash !== `#${courseId}`) {
+      history.pushState(null, "", `#${courseId}`);
+    }
+    renderAll();
+  }
+
+  function openHub() {
+    stopAudio();
+    state.courseId = null;
+    if (window.location.hash) {
+      history.pushState(null, "", window.location.pathname + window.location.search);
+    }
+    renderAll();
+  }
+
+  function renderHub() {
+    const ui = t();
+    document.getElementById("hubBrand").textContent = ui.brand;
+    document.getElementById("hubEyebrow").textContent = ui.hubEyebrow;
+    document.getElementById("hubTitle").textContent = ui.hubTitle;
+    document.getElementById("hubDesc").textContent = ui.hubDesc;
+
+    const grid = document.getElementById("courseGrid");
+    grid.innerHTML = COURSES.map(c => {
+      const words = (COURSE_DATA[c.id] || []).flatMap(l => l.words);
+      const total = words.length;
+      const done = words.filter(w => state.mastered.has(w.id)).length;
+      const statusLabel = c.status === "live" ? ui.statusLive : c.status === "external" ? ui.statusLive : ui.statusSoon;
+      const statusClass = c.status === "soon" ? "" : "live";
+      const footLeft = c.status === "live"
+        ? `${done} / ${total} ${ui.wordsUnit}`
+        : c.status === "external"
+          ? "ness-96.github.io/TOPIK2"
+          : ui.statusSoon;
+      const footRight = c.status === "live"
+        ? `<span class="course-arrow">${ui.openCourse}</span>`
+        : c.status === "external"
+          ? `<span class="course-arrow">${ui.statusExternal}</span>`
+          : "";
+
+      const inner = `
+        <div class="course-card-top">
+          <span class="course-badge ${c.badgeClass}">${escapeHtml(c.badge[state.lang] || c.badge.ru)}</span>
+          <span class="course-status ${statusClass}">${escapeHtml(statusLabel)}</span>
+        </div>
+        <div class="course-title">${escapeHtml(c.titleKo)}</div>
+        <div class="course-sub">${escapeHtml(c.sub[state.lang] || c.sub.ru)}</div>
+        <div class="course-desc">${escapeHtml(c.desc[state.lang] || c.desc.ru)}</div>
+        ${c.status === "live" ? `
+          <div class="progress-track">
+            <div class="progress-fill" style="width:${total ? Math.round((done / total) * 100) : 0}%"></div>
+          </div>
+        ` : ""}
+        <div class="course-foot">
+          <span>${escapeHtml(footLeft)}</span>
+          ${footRight}
+        </div>
+      `;
+
+      if (c.status === "external") {
+        return `<a class="course-card" href="${c.url}">${inner}</a>`;
+      }
+      if (c.status === "soon") {
+        return `<div class="course-card disabled">${inner}</div>`;
+      }
+      return `<button class="course-card" data-course="${c.id}">${inner}</button>`;
+    }).join("");
+
+    grid.querySelectorAll("button[data-course]").forEach(btn => {
+      btn.addEventListener("click", () => openCourse(btn.dataset.course));
+    });
+  }
+
   function renderSidebar() {
     const ui = t();
-    document.getElementById("brandTitle").textContent = ui.brand;
+    const meta = currentCourseMeta();
+    const lessons = currentLessons();
+    document.getElementById("backToHubBtn").textContent = ui.backToHub;
+    document.getElementById("brandBadge").textContent = meta.titleKo;
+    document.getElementById("brandTitle").textContent = meta.sub[state.lang] || meta.sub.ru;
     document.getElementById("overallLabel").textContent = ui.overall;
 
     const total = allWords().length;
@@ -392,16 +611,21 @@
     const modeAllBtn = document.getElementById("modeAllBtn");
     const modeStarBtn = document.getElementById("modeStarBtn");
     modeAllBtn.textContent = ui.allLessons;
-    modeStarBtn.textContent = `★ ${ui.bookmarks} (${state.starred.size})`;
+    const courseStarCount = allWords().filter(w => state.starred.has(w.id)).length;
+    modeStarBtn.textContent = `★ ${ui.bookmarks} (${courseStarCount})`;
     modeAllBtn.classList.toggle("active", state.sidebarMode === "lessons");
     modeStarBtn.classList.toggle("active", state.sidebarMode === "starred");
 
+    const curId = currentLessonId();
     const list = document.getElementById("lessonList");
-    list.innerHTML = LESSONS.map(l => {
+    list.innerHTML = lessons.map(l => {
       const done = l.words.filter(w => state.mastered.has(w.id)).length;
-      const isComplete = done === l.words.length && l.words.length > 0;
-      const isActive = state.sidebarMode === "lessons" && state.lessonId === l.id;
-      const numLabel = state.lang === "ko" ? `${l.id}과` : `${ui.lessonPrefix} ${l.id}`;
+      const hasWords = l.words.length > 0;
+      const isComplete = hasWords && done === l.words.length;
+      const isActive = state.sidebarMode === "lessons" && curId === l.id;
+      const semTag = l.semester ? `[${l.semester}] ` : "";
+      const numLabel = state.lang === "ko" ? `${semTag}${l.id}과` : `${semTag}${ui.lessonPrefix} ${l.id}`;
+      const pillText = hasWords ? `${done}/${l.words.length}` : "문법";
       return `
         <button class="lesson-item ${isActive ? "active" : ""}" data-lesson="${l.id}">
           <div class="lesson-meta">
@@ -409,7 +633,7 @@
             <span class="lesson-title">${escapeHtml(l.titleKo)}</span>
             <span class="lesson-sub">${escapeHtml(getLessonTitleTrans(l))}</span>
           </div>
-          <span class="lesson-pill ${isComplete ? "done" : ""}">${done}/${l.words.length}</span>
+          <span class="lesson-pill ${isComplete ? "done" : ""}">${pillText}</span>
         </button>
       `;
     }).join("");
@@ -417,7 +641,7 @@
     list.querySelectorAll(".lesson-item").forEach(btn => {
       btn.addEventListener("click", () => {
         state.sidebarMode = "lessons";
-        state.lessonId = Number(btn.dataset.lesson);
+        state.lessonByCourse[state.courseId] = Number(btn.dataset.lesson);
         state.catFilter = "all";
         state.search = "";
         state.fcIndex = 0;
@@ -646,7 +870,10 @@
     });
 
     if (!filtered.length) {
-      box.innerHTML = `<div class="empty-state">${isStarMode && !activeWords().length ? ui.emptyStars : ui.emptyWords}</div>`;
+      const msg = isStarMode && !activeWords().length
+        ? ui.emptyStars
+        : (!isStarMode && activeWords().length === 0 ? ui.noVocabYet : ui.emptyWords);
+      box.innerHTML = `<div class="empty-state">${msg}</div>`;
       return;
     }
 
@@ -1085,6 +1312,16 @@
   function renderAll() {
     applyTheme();
     renderLangDropdown();
+    const hubEl = document.getElementById("hubView");
+    const appEl = document.getElementById("appShell");
+    if (!state.courseId) {
+      hubEl.classList.remove("hidden");
+      appEl.classList.add("hidden");
+      renderHub();
+      return;
+    }
+    hubEl.classList.add("hidden");
+    appEl.classList.remove("hidden");
     renderSidebar();
     renderTopbar();
     renderContent();
@@ -1133,12 +1370,34 @@
     applyTheme();
   });
 
+  document.getElementById("backToHubBtn").addEventListener("click", () => {
+    closeDrawer();
+    openHub();
+  });
+
+  document.getElementById("hubThemeBtn").addEventListener("click", () => {
+    state.theme = state.theme === "dark" ? "light" : "dark";
+    saveStore();
+    applyTheme();
+  });
+
+  document.getElementById("hubLangBtn").addEventListener("click", (e) => {
+    e.stopPropagation();
+    document.getElementById("hubLangMenu").classList.toggle("open");
+  });
+
+  window.addEventListener("hashchange", () => {
+    state.courseId = getInitialCourseFromHash();
+    renderAll();
+  });
+
   document.getElementById("langBtn").addEventListener("click", (e) => {
     e.stopPropagation();
     document.getElementById("langMenu").classList.toggle("open");
   });
   document.addEventListener("click", () => {
     document.getElementById("langMenu").classList.remove("open");
+    document.getElementById("hubLangMenu").classList.remove("open");
   });
 
   document.querySelectorAll(".tab-btn").forEach(btn => {
