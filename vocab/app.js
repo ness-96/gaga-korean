@@ -3,7 +3,7 @@
 
   const COURSE_DATA = {
     b1: (window.COURSE_LESSONS && window.COURSE_LESSONS.b1) || [],
-    b2: [],
+    b2: (window.COURSE_LESSONS && window.COURSE_LESSONS.b2) || [],
     i1: window.TEXTBOOK_LESSONS || []
   };
 
@@ -26,16 +26,16 @@
     {
       id: "b2",
       badgeClass: "badge-b2",
-      badge: { ru: "Уровень 2", uk: "Рівень 2", en: "Level 2", ko: "2급" },
+      badge: { ru: "Уровень 2 · 1–16", uk: "Рівень 2 · 1–16", en: "Level 2 · 1–16", ko: "2급 · 1~16과" },
       titleKo: "초급 2",
-      sub: { ru: "Начальный 2", uk: "Початковий 2", en: "Beginner 2", ko: "초급 2 과정" },
+      sub: { ru: "Начальный 2 (Уроки 1–16)", uk: "Початковий 2 (Уроки 1–16)", en: "Beginner 2 (Lessons 1–16)", ko: "초급 2 과정 (1~16과)" },
       desc: {
-        ru: "Курс начального 2 уровня находится в подготовке и скоро будет добавлен.",
-        uk: "Курс початкового 2 рівня готується та скоро буде доданий.",
-        en: "Beginner 2 textbook vocabulary & audio course is coming soon.",
-        ko: "초급 2 교재 어휘·예문·음성 과정이 곧 추가될 예정입니다."
+        ru: "Все 16 уроков 2 уровня: 416 слов, 416 примеров с озвучкой носителя, грамматика, карточки и тесты.",
+        uk: "Усі 16 уроків 2 рівня: 416 слів, 416 прикладів з озвучкою носія, граматика, картки та тести.",
+        en: "All 16 Beginner 2 lessons: 416 words, 416 voiced examples, grammar summaries, flashcards, and quizzes.",
+        ko: "초급 2 1~16과 전체 416단어, 416개 예문·원어민 음성, 핵심 문법·플래시카드·퀴즈 완비."
       },
-      status: "soon",
+      status: "live",
       defaultLessonId: 1
     },
     {
@@ -304,7 +304,7 @@
   const saved = loadStore();
   function getInitialCourseFromHash() {
     const h = (window.location.hash || "").replace("#", "").trim();
-    if (h === "b1" || h === "i1") return h;
+    if (h === "b1" || h === "b2" || h === "i1") return h;
     return null;
   }
 
@@ -313,7 +313,7 @@
     theme: saved.theme || "light",
     ttsRate: saved.ttsRate || 1.0,
     courseId: getInitialCourseFromHash(), // null = Hub menu, 'b1' | 'i1'
-    lessonByCourse: saved.lessonByCourse || { b1: 1, i1: saved.lessonId || 1 },
+    lessonByCourse: saved.lessonByCourse || { b1: 1, b2: 1, i1: saved.lessonId || 1 },
     sidebarMode: "lessons", // 'lessons' | 'starred'
     tab: "study",
     mastered: new Set(saved.mastered || []),
