@@ -13,7 +13,7 @@
       badgeClass: "badge-b1",
       badge: { ru: "Уровень 1 · 1–16", uk: "Рівень 1 · 1–16", en: "Level 1 · 1–16", ko: "1급 · 1~16과" },
       titleKo: "초급 1",
-      sub: { ru: "Начальный 1 (1-1 · 1-2)", uk: "Початковий 1 (1-1 · 1-2)", en: "Beginner 1 (1-1 · 1-2)", ko: "초급 1 과정 (1-1 · 1-2)" },
+      sub: { ru: "Начальный 1 (Уроки 1–16)", uk: "Початковий 1 (Уроки 1–16)", en: "Beginner 1 (Lessons 1–16)", ko: "초급 1 과정 (1~16과)" },
       desc: {
         ru: "Базовая грамматика 16 уроков + словарь с примерами и озвучкой (уроки 5, 6, 10, 14, 16; остальные скоро).",
         uk: "Базова граматика 16 уроків + словник із прикладами та озвучкою (уроки 5, 6, 10, 14, 16; інші скоро).",
@@ -21,7 +21,7 @@
         ko: "1~16과 핵심 문법 + 5·6·10·14·16과 어휘·예문·원어민 음성 (나머지 과 순차 추가)."
       },
       status: "live",
-      defaultLessonId: 5
+      defaultLessonId: 1
     },
     {
       id: "b2",
@@ -313,7 +313,7 @@
     theme: saved.theme || "light",
     ttsRate: saved.ttsRate || 1.0,
     courseId: getInitialCourseFromHash(), // null = Hub menu, 'b1' | 'i1'
-    lessonByCourse: saved.lessonByCourse || { b1: 5, i1: saved.lessonId || 1 },
+    lessonByCourse: saved.lessonByCourse || { b1: 1, i1: saved.lessonId || 1 },
     sidebarMode: "lessons", // 'lessons' | 'starred'
     tab: "study",
     mastered: new Set(saved.mastered || []),
@@ -623,8 +623,7 @@
       const hasWords = l.words.length > 0;
       const isComplete = hasWords && done === l.words.length;
       const isActive = state.sidebarMode === "lessons" && curId === l.id;
-      const semTag = l.semester ? `[${l.semester}] ` : "";
-      const numLabel = state.lang === "ko" ? `${semTag}${l.id}과` : `${semTag}${ui.lessonPrefix} ${l.id}`;
+      const numLabel = state.lang === "ko" ? `${l.id}과` : `${ui.lessonPrefix} ${l.id}`;
       const pillText = hasWords ? `${done}/${l.words.length}` : "문법";
       return `
         <button class="lesson-item ${isActive ? "active" : ""}" data-lesson="${l.id}">
