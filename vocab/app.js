@@ -283,9 +283,23 @@
       .trim();
   }
 
-  function speakKorean(text) {
-    if (!("speechSynthesis" in window)) return;
-    window.speechSynthesis.cancel();
+  let currentAudio = null;
+
+  function stopAudio() {
+    if (currentAudio) {
+      try {
+        currentAudio.pause();
+        currentAudio.currentTime = 0;
+      } catch (_) {}
+      currentAudio = null;
+    }
+    if ("speechSynthesis" in window) {
+      try { window.speechSynthesis.cancel(); } catch (_) {}
+    }
+  }
+
+  function speakKoreanFallback(text) {
+    if (!("speechSynthesis" in window) || !text) return;
     const utter = new SpeechSynthesisUtterance(cleanForTTS(text));
     utter.lang = "ko-KR";
     utter.rate = state.ttsRate;
@@ -293,6 +307,32 @@
     const koVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith("ko"));
     if (koVoice) utter.voice = koVoice;
     window.speechSynthesis.speak(utter);
+  }
+
+  function playAudio(audioKey, fallbackText) {
+    stopAudio();
+    if (!audioKey) {
+      speakKoreanFallback(fallbackText);
+      return;
+    }
+    const audio = new Audio(`audio/${audioKey}.mp3`);
+    audio.playbackRate = state.ttsRate;
+    currentAudio = audio;
+    audio.onerror = () => {
+      if (currentAudio === audio) {
+        currentAudio = null;
+        speakKoreanFallback(fallbackText);
+      }
+    };
+    const p = audio.play();
+    if (p && typeof p.catch === "function") {
+      p.catch(() => {
+        if (currentAudio === audio) {
+          currentAudio = null;
+          speakKoreanFallback(fallbackText);
+        }
+      });
+    }
   }
 
   function escapeHtml(str) {
@@ -564,7 +604,7 @@
             <span class="pos-badge">${escapeHtml(w.pos)}</span>
           </div>
           <div class="card-btns">
-            <button class="mini-btn tts-word-btn" data-text="${escapeHtml(w.word)}" title="Listen">🔊</button>
+            <button class="mini-btn tts-word-btn" data-audio="${w.id}_w" data-text="${escapeHtml(w.word)}" title="Listen">🔊</button>
             <button class="mini-btn star-btn ${isStarred ? "starred" : ""}" data-id="${w.id}" title="Star">★</button>
             <button class="mini-btn check-btn ${isMastered ? "checked" : ""}" data-id="${w.id}" title="Mastered">✓</button>
           </div>
@@ -576,7 +616,7 @@
         <div class="example-box">
           <div class="example-ko-row">
             <div class="example-ko">${escapeHtml(w.ex)}</div>
-            <button class="ex-tts-btn" data-text="${escapeHtml(w.ex)}" title="Listen to example">🔊</button>
+            <button class="ex-tts-btn" data-audio="${w.id}_ex" data-text="${escapeHtml(w.ex)}" title="Listen to example">🔊</button>
           </div>
           ${(!state.hideTrans && exTrans) ? `<div class="example-tr">${escapeHtml(exTrans)}</div>` : ""}
         </div>
@@ -631,7 +671,7 @@
     box.querySelectorAll(".tts-word-btn, .ex-tts-btn").forEach(btn => {
       btn.addEventListener("click", (e) => {
         e.stopPropagation();
-        speakKorean(btn.dataset.text);
+        playAudio(btn.dataset.audio, btn.dataset.text);
       });
     });
 
@@ -737,11 +777,11 @@
     });
     document.getElementById("fcSpeakWord").addEventListener("click", (e) => {
       e.stopPropagation();
-      speakKorean(w.word);
+      playAudio(`${w.id}_w`, w.word);
     });
     document.getElementById("fcSpeakEx").addEventListener("click", (e) => {
       e.stopPropagation();
-      speakKorean(w.ex);
+      playAudio(`${w.id}_ex`, w.ex);
     });
     document.getElementById("fcPrevBtn").addEventListener("click", () => {
       state.fcIndex = (state.fcIndex - 1 + state.fcDeck.length) % state.fcDeck.length;
@@ -909,7 +949,7 @@
 
     bindQuizModeBar(container);
     const speakBtn = document.getElementById("quizSpeakBtn");
-    if (speakBtn) speakBtn.addEventListener("click", () => speakKorean(qWord.word));
+    if (speakBtn) speakBtn.addEventListener("click", () => playAudio(`${qWord.id}_w`, qWord.word));
 
     function showFeedback(isRight) {
       state.quizAnswered = true;
