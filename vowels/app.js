@@ -26,8 +26,12 @@
     { gender: "female", values: { "ㅣ": [360, 2442], "ㅔ": [500, 2168], "ㅐ": [480, 2173], "ㅏ": [825, 1688], "ㅓ": [595, 1286], "ㅡ": [410, 1706], "ㅗ": [450, 1103], "ㅜ": [357, 1203] } }
   ];
 
+  // Live native Korean speaker dataset loaded from /shared-data (same as KoreanVowel)
+  let sharedSpeakerData = [];
+
   function getTargetRef(vowel, gender) {
-    const list = REF_SERIES.filter(s => s.gender === gender).map(s => s.values[vowel]);
+    const g = gender || "female";
+    const list = REF_SERIES.filter(s => s.gender === g).map(s => s.values[vowel]);
     const f1 = Math.round(list.reduce((a, b) => a + b[0], 0) / list.length);
     const f2 = Math.round(list.reduce((a, b) => a + b[1], 0) / list.length);
     return { f1, f2 };
@@ -240,17 +244,22 @@
       back: "← Все курсы",
       title: "Тренер корейских гласных",
       tabs: { guide: "Гласные и гид", coach: "🎤 AI-тренер (микрофон)", quiz: "🎧 Тест на слух" },
-      listenVowel: "Слушать гласную",
-      examplesTitle: "Примеры слов с этой гласной",
-      voiceLabel: "Мой голос:",
+      gateTitle: "Сначала выберите тип вашего голоса",
+      gateDesc: "У мужчин и женщин разная длина голосовых связок, поэтому диапазоны частот (F1·F2) и голос носителя настраиваются отдельно для точного анализа.",
       female: "Женский",
       male: "Мужской",
-      listenFirst: "🔊 Сначала послушать носителя",
+      femaleSub: "Женская эталонная зона и женский голос",
+      maleSub: "Мужская эталонная зона и мужской голос",
+      listenVowel: "Слушать гласную",
+      examplesTitle: "Примеры слов с этой гласной",
+      voiceLabel: "Эталон:",
+      listenFirst: "🔊 Слушать носителя",
       micStart: "🎤 Включить микрофон",
-      micStop: "⏹ Остановить микрофон",
-      micReady: "Выберите гласную и нажмите «Включить микрофон», затем тяните звук 1–2 секунды.",
-      micListening: "Слушаю… Тяните гласную ровно 1–2 секунды.",
-      micWaking: "Подключаю сервер анализа (при первом запуске может занять 5–15 сек)…",
+      micStop: "⏹ Пауза",
+      micLevel: "Уровень голоса",
+      micReady: "Выберите гласную, нажмите «Включить микрофон» и тяните звук ровно 1–2 секунды.",
+      micListening: "Слушаю… Тяните гласную ровно и спокойно 1–2 секунды.",
+      micWaking: "Ожидание стабильного участка / подключение сервера Praat…",
       micDenied: "Нет доступа к микрофону. Разрешите микрофон в настройках браузера.",
       scoreLabel: "Точность произношения",
       axisFront: "Язык вперёд ←",
@@ -259,7 +268,15 @@
       axisOpen: "↓ Рот шире",
       legendTarget: "Зона носителя",
       legendYou: "Ваше произношение",
-      techToggle: "Технические данные F1 / F2 (Hz)",
+      legendSaved: "Записи 1–3",
+      recordBtn: "Записать попытку",
+      recordDone: "Записано 3/3",
+      clearBtn: "Очистить",
+      tryPrefix: "Попытка",
+      inZone: "В зоне!",
+      adjust: "Коррекция",
+      waiting: "—",
+      techToggle: "Технические данные Praat F1 / F2 (Hz)",
       perfect: "🎉 Отлично! Вы точно попали в зону произношения носителя!",
       openMore: "👄 Откройте рот чуть шире (опустите челюсть ниже).",
       openLess: "👄 Прикройте рот чуть-чуть (поднимите челюсть выше).",
@@ -279,17 +296,22 @@
       back: "← Усі курси",
       title: "Тренер корейських голосних",
       tabs: { guide: "Голосні та гід", coach: "🎤 AI-тренер (мікрофон)", quiz: "🎧 Тест на слух" },
-      listenVowel: "Слухати голосну",
-      examplesTitle: "Приклади слів із цією голосною",
-      voiceLabel: "Мій голос:",
+      gateTitle: "Спочатку оберіть тип вашого голосу",
+      gateDesc: "У чоловіків і жінок різна довжина голосових зв'язок, тому діапазони частот (F1·F2) та голос носія налаштовуються окремо для точного аналізу.",
       female: "Жіночий",
       male: "Чоловічий",
-      listenFirst: "🔊 Спочатку послухати носія",
+      femaleSub: "Жіноча еталонна зона та жіночий голос",
+      maleSub: "Чоловіча еталонна зона та чоловічий голос",
+      listenVowel: "Слухати голосну",
+      examplesTitle: "Приклади слів із цією голосною",
+      voiceLabel: "Еталон:",
+      listenFirst: "🔊 Слухати носія",
       micStart: "🎤 Увімкнути мікрофон",
-      micStop: "⏹ Зупинити мікрофон",
-      micReady: "Оберіть голосну й натисніть «Увімкнути мікрофон», потім тягніть звук 1–2 секунди.",
-      micListening: "Слухаю… Тягніть голосну рівно 1–2 секунди.",
-      micWaking: "Підключаю сервер аналізу (при першому запуску може зайняти 5–15 сек)…",
+      micStop: "⏹ Пауза",
+      micLevel: "Рівень голосу",
+      micReady: "Оберіть голосну, натисніть «Увімкнути мікрофон» і тягніть звук рівно 1–2 секунди.",
+      micListening: "Слухаю… Тягніть голосну рівно й спокійно 1–2 секунди.",
+      micWaking: "Очікування стабільного звуку / підключення сервера Praat…",
       micDenied: "Немає доступу до мікрофона. Дозвольте мікрофон у браузері.",
       scoreLabel: "Точність вимови",
       axisFront: "Язик уперед ←",
@@ -298,7 +320,15 @@
       axisOpen: "↓ Рот ширше",
       legendTarget: "Зона носія",
       legendYou: "Ваша вимова",
-      techToggle: "Технічні дані F1 / F2 (Hz)",
+      legendSaved: "Записи 1–3",
+      recordBtn: "Записати спробу",
+      recordDone: "Записано 3/3",
+      clearBtn: "Очистити",
+      tryPrefix: "Спроба",
+      inZone: "У зоні!",
+      adjust: "Корекція",
+      waiting: "—",
+      techToggle: "Технічні дані Praat F1 / F2 (Hz)",
       perfect: "🎉 Чудово! Ви точно потрапили в зону вимови носія!",
       openMore: "👄 Відкрийте рот трохи ширше (опустіть щелепу нижче).",
       openLess: "👄 Прикрийте рот трохи (підніміть щелепу вище).",
@@ -318,26 +348,39 @@
       back: "← All Courses",
       title: "Korean Vowel Pronunciation Coach",
       tabs: { guide: "Vowels & Guide", coach: "🎤 Live AI Mic Coach", quiz: "🎧 Confusing Vowels Quiz" },
-      listenVowel: "Listen to Vowel",
-      examplesTitle: "Example Words",
-      voiceLabel: "My voice:",
+      gateTitle: "First, choose your voice type",
+      gateDesc: "Female and male voices have different vocal tract lengths, so native F1·F2 reference zones and example audio adapt to your selection for high accuracy.",
       female: "Female",
       male: "Male",
-      listenFirst: "🔊 Listen to Native First",
+      femaleSub: "Female native zone & female voice",
+      maleSub: "Male native zone & male voice",
+      listenVowel: "Listen to Vowel",
+      examplesTitle: "Example Words",
+      voiceLabel: "Reference:",
+      listenFirst: "🔊 Listen to Native",
       micStart: "🎤 Start Microphone",
-      micStop: "⏹ Stop Microphone",
+      micStop: "⏹ Pause",
+      micLevel: "Voice Level",
       micReady: "Pick a vowel, click Start Microphone, and hold the vowel sound steadily for 1–2 seconds.",
       micListening: "Listening… Hold the vowel steadily for 1–2 seconds.",
-      micWaking: "Waking up the pronunciation server (may take 5–15s on first try)…",
+      micWaking: "Waiting for steady vowel / connecting to Praat server…",
       micDenied: "Microphone access denied. Please allow microphone permission in your browser.",
       scoreLabel: "Pronunciation Match",
       axisFront: "Tongue Front ←",
       axisBack: "→ Tongue Back",
       axisClosed: "↑ Mouth Narrower",
       axisOpen: "↓ Mouth Wider",
-      legendTarget: "Native Target Zone",
+      legendTarget: "Native Zone",
       legendYou: "Your Voice",
-      techToggle: "Technical F1 / F2 (Hz)",
+      legendSaved: "Tries 1–3",
+      recordBtn: "Save Try",
+      recordDone: "Saved 3/3",
+      clearBtn: "Clear",
+      tryPrefix: "Try",
+      inZone: "In Zone!",
+      adjust: "Adjust",
+      waiting: "—",
+      techToggle: "Technical Praat F1 / F2 (Hz)",
       perfect: "🎉 Perfect! Right inside the native speaker zone!",
       openMore: "👄 Open your mouth a bit wider (drop your jaw).",
       openLess: "👄 Close your mouth slightly (raise your jaw).",
@@ -357,29 +400,42 @@
       back: "← 전체 코스 선택",
       title: "한글 모음 발음 코치",
       tabs: { guide: "모음 가이드 & 듣기", coach: "🎤 실시간 AI 발음 코치", quiz: "🎧 헷갈리는 모음 퀴즈" },
-      listenVowel: "모음 발음 듣기",
-      examplesTitle: "이 모음이 들어간 대표 단어",
-      voiceLabel: "내 목소리:",
+      gateTitle: "먼저 내 목소리(성별)를 선택해 주세요",
+      gateDesc: "여성과 남성은 성대 길이가 달라 모음 주파수(F1·F2) 기준 범위와 원어민 안내 음성이 다르게 적용됩니다. 정확한 발음 측정을 위해 먼저 선택해 주세요.",
       female: "여성",
       male: "남성",
-      listenFirst: "🔊 원어민 발음 먼저 듣기",
-      micStart: "🎤 발음 측정 시작",
-      micStop: "⏹ 측정 멈추기",
-      micReady: "연습할 모음을 고르고 '발음 측정 시작'을 누른 뒤, 1~2초간 길게 발음해 보세요.",
-      micListening: "듣고 있어요… 선택한 모음을 1~2초간 일정하게 길게 발음하세요.",
-      micWaking: "발음 분석 서버를 깨우는 중입니다 (첫 요청은 5~15초 걸릴 수 있어요)…",
+      femaleSub: "여성 한국인 기준 범위 · 여성 원어민 음성",
+      maleSub: "남성 한국인 기준 범위 · 남성 원어민 음성",
+      listenVowel: "모음 발음 듣기",
+      examplesTitle: "이 모음이 들어간 대표 단어",
+      voiceLabel: "기준 화자:",
+      listenFirst: "🔊 원어민 발음 듣기",
+      micStart: "🎤 마이크 켜기",
+      micStop: "⏹ 마이크 일시정지",
+      micLevel: "마이크 입력",
+      micReady: "모음을 고르고 '마이크 켜기'를 누른 뒤, 선택한 모음을 1~2초간 일정하게 길게 발음하세요.",
+      micListening: "듣는 중… 선택한 모음을 1~2초간 일정하게 길게 발음하세요.",
+      micWaking: "안정적인 발음 구간을 기다리는 중입니다 (서버 첫 연결은 5~15초 걸릴 수 있어요)…",
       micDenied: "마이크 권한이 거부되었습니다. 브라우저 설정에서 마이크를 허용해 주세요.",
       scoreLabel: "원어민 일치도",
       axisFront: "혀 앞쪽 ←",
       axisBack: "→ 혀 뒤쪽",
       axisClosed: "↑ 입 작게",
       axisOpen: "↓ 입 크게",
-      legendTarget: "원어민 목표 범위",
-      legendYou: "내 발음 위치",
-      techToggle: "상세 F1 / F2 수치 (Hz)",
-      perfect: "🎉 완벽해요! 원어민 발음 범위에 정확히 들어왔어요!",
+      legendTarget: "원어민 관찰 범위",
+      legendYou: "내 실시간 발음",
+      legendSaved: "내 기록 1~3회",
+      recordBtn: "현재 발음 기록",
+      recordDone: "3회 기록 완료",
+      clearBtn: "기록 지우기",
+      tryPrefix: "회차",
+      inZone: "범위 안!",
+      adjust: "교정 안내",
+      waiting: "대기",
+      techToggle: "상세 Praat F1 / F2 수치 (Hz)",
+      perfect: "🎉 완벽해요! 원어민 발음 관찰 범위에 정확히 들어왔어요!",
       openMore: "👄 입을 조금 더 크게 벌려 보세요 (턱을 아래로).",
-      openLess: "👄 입을 조금 덜 벌려 보세요 (턱을 살짝 위로).",
+      openLess: "👄 입을 조금 더 닫아 보세요 (턱을 살짝 위로).",
       tongueBack: "👅 혀를 조금 더 뒤쪽으로 당겨 보세요.",
       tongueFront: "👅 혀를 조금 더 앞쪽으로 밀어 보세요.",
       roundMore: "💋 입술을 더 동그랗게 앞으로 모아 보세요!",
@@ -402,12 +458,13 @@
   const state = {
     lang: saved.lang || "ru",
     theme: saved.theme || "light",
-    tab: "guide",
+    gender: (saved.vowelGender === "male" || saved.vowelGender === "female") ? saved.vowelGender : null,
+    tab: "coach",
     vowel: "ㅓ",
-    gender: "female",
     micOn: false,
     micStatus: "",
-    lastResult: null, // { f1, f2 }
+    lastResult: null, // { f1, f2, vowel }
+    attempts: [],     // up to 3 recorded tries for current vowel
     quizIndex: 0,
     quizScore: 0,
     quizAnswered: false,
@@ -419,6 +476,7 @@
       const cur = loadStore();
       cur.lang = state.lang;
       cur.theme = state.theme;
+      if (state.gender) cur.vowelGender = state.gender;
       localStorage.setItem(STORAGE_KEY, JSON.stringify(cur));
     } catch (_) {}
   }
@@ -426,80 +484,243 @@
   function t() { return UI[state.lang] || UI.ru; }
   function currentVowelObj() { return VOWEL_LIST.find(x => x.v === state.vowel) || VOWEL_LIST[0]; }
 
+  // Gender-matched high-quality natural-speed audio
   let activeAudio = null;
   function playMp3(key) {
     if (activeAudio) {
       try { activeAudio.pause(); activeAudio.currentTime = 0; } catch (_) {}
     }
-    const a = new Audio(`audio/${key}.mp3`);
+    const dir = state.gender === "male" ? "m" : "f";
+    const a = new Audio(`audio/${dir}/${key}.mp3`);
     activeAudio = a;
     a.play().catch(() => {});
   }
 
-  // ==================== MIC + PRAAT ENGINE ====================
+  // ==================== SHARED NATIVE SPEAKER DATA + CONVEX HULL (KoreanVowel exact logic) ====================
+  const MAP_W = 540, MAP_H = 380, PAD_L = 46, PAD_R = 24, PAD_T = 32, PAD_B = 38;
+  function xMap(f2) {
+    return PAD_L + ((2950 - Math.max(550, Math.min(2950, f2))) / (2950 - 550)) * (MAP_W - PAD_L - PAD_R);
+  }
+  function yMap(f1) {
+    return PAD_T + ((Math.max(200, Math.min(1120, f1)) - 200) / (1120 - 200)) * (MAP_H - PAD_T - PAD_B);
+  }
+
+  function refCross(a, b, c) { return (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x); }
+  function refConvexHull(points) {
+    const unique = [...new Map(points.map(p => [p.x.toFixed(3) + "|" + p.y.toFixed(3), p])).values()]
+      .sort((a, b) => a.x - b.x || a.y - b.y);
+    if (unique.length <= 2) return unique;
+    const lower = [];
+    unique.forEach(p => {
+      while (lower.length >= 2 && refCross(lower[lower.length - 2], lower[lower.length - 1], p) <= 0) lower.pop();
+      lower.push(p);
+    });
+    const upper = [];
+    [...unique].reverse().forEach(p => {
+      while (upper.length >= 2 && refCross(upper[upper.length - 2], upper[upper.length - 1], p) <= 0) upper.pop();
+      upper.push(p);
+    });
+    return lower.slice(0, -1).concat(upper.slice(0, -1));
+  }
+  function refEllipsePoints(cx, cy, rx, ry, angle, count = 24) {
+    return Array.from({ length: count }, (_, i) => {
+      const th = (Math.PI * 2 * i) / count;
+      const c = Math.cos(th), s = Math.sin(th);
+      return {
+        x: cx + c * rx * Math.cos(angle) - s * ry * Math.sin(angle),
+        y: cy + c * rx * Math.sin(angle) + s * ry * Math.cos(angle)
+      };
+    });
+  }
+  function refRoundedHull(points, padding = 10) {
+    if (!points.length) return [];
+    const hull = refConvexHull(points);
+    if (hull.length === 1) return refEllipsePoints(hull[0].x, hull[0].y, padding, padding, 0, 32);
+    if (hull.length === 2) {
+      const cx = (hull[0].x + hull[1].x) / 2, cy = (hull[0].y + hull[1].y) / 2;
+      const dx = hull[1].x - hull[0].x, dy = hull[1].y - hull[0].y;
+      return refEllipsePoints(cx, cy, Math.max(1, Math.hypot(dx, dy)) / 2 + padding, padding, Math.atan2(dy, dx), 32);
+    }
+    const signedArea = hull.reduce((sum, p, i) => {
+      const n = hull[(i + 1) % hull.length];
+      return sum + p.x * n.y - n.x * p.y;
+    }, 0) / 2;
+    const orient = signedArea >= 0 ? 1 : -1;
+    const normals = hull.map((p, i) => {
+      const n = hull[(i + 1) % hull.length];
+      const dx = n.x - p.x, dy = n.y - p.y;
+      const len = Math.max(1, Math.hypot(dx, dy));
+      return orient > 0 ? { x: dy / len, y: -dx / len } : { x: -dy / len, y: dx / len };
+    });
+    const rounded = [];
+    const addArc = (center, n1, n2) => {
+      const a1 = Math.atan2(n1.y, n1.x), a2 = Math.atan2(n2.y, n2.x);
+      let delta = orient > 0
+        ? (a2 - a1 + Math.PI * 2) % (Math.PI * 2)
+        : -((a1 - a2 + Math.PI * 2) % (Math.PI * 2));
+      if (Math.abs(delta) < 0.0001) delta = 0;
+      const segs = Math.max(4, Math.ceil(Math.abs(delta) * padding / 3));
+      for (let s = 0; s <= segs; s++) {
+        if (rounded.length && s === 0) continue;
+        const a = a1 + (delta * s) / segs;
+        rounded.push({ x: center.x + Math.cos(a) * padding, y: center.y + Math.sin(a) * padding });
+      }
+    };
+    hull.forEach((p, i) => {
+      addArc(p, normals[(i - 1 + hull.length) % hull.length], normals[i]);
+      const n = hull[(i + 1) % hull.length];
+      rounded.push({ x: n.x + normals[i].x * padding, y: n.y + normals[i].y * padding });
+    });
+    return rounded;
+  }
+  function pointInsideHull(pt, hull) {
+    let inside = false;
+    for (let i = 0, j = hull.length - 1; i < hull.length; j = i++) {
+      const a = hull[i], b = hull[j];
+      if (((a.y > pt.y) !== (b.y > pt.y)) && pt.x < ((b.x - a.x) * (pt.y - a.y)) / (b.y - a.y) + a.x) {
+        inside = !inside;
+      }
+    }
+    return inside;
+  }
+  function closestPointOnHull(px, py, hull) {
+    if (!hull.length) return null;
+    let best = hull[0], bestD = Infinity;
+    for (let i = 0; i < hull.length; i++) {
+      const a = hull[i], b = hull[(i + 1) % hull.length];
+      const dx = b.x - a.x, dy = b.y - a.y;
+      const l2 = dx * dx + dy * dy;
+      const k = l2 ? Math.max(0, Math.min(1, ((px - a.x) * dx + (py - a.y) * dy) / l2)) : 0;
+      const cx = a.x + k * dx, cy = a.y + k * dy;
+      const d = (cx - px) ** 2 + (cy - py) ** 2;
+      if (d < bestD) { bestD = d; best = { x: cx, y: cy }; }
+    }
+    return best;
+  }
+
+  function getReferenceZone(vowel, gender) {
+    const g = gender || "female";
+    const raw = sharedSpeakerData
+      .filter(d => d && d.vowel === vowel && d.gender === g && Number.isFinite(Number(d.f1)) && Number.isFinite(Number(d.f2)))
+      .map(d => ({ f1: Number(d.f1), f2: Number(d.f2) }));
+    const avgs = REF_SERIES
+      .filter(s => s.gender === g && s.values[vowel])
+      .map(s => ({ f1: s.values[vowel][0], f2: s.values[vowel][1] }));
+    const pts = raw.length >= 3 ? raw : [...raw, ...avgs];
+    const pxPts = pts.map(p => ({ x: xMap(p.f2), y: yMap(p.f1) }));
+    const pad = raw.length >= 3 ? 10 : 22;
+    return {
+      source: raw.length >= 3 ? "shared" : "average",
+      count: pts.length,
+      hull: refRoundedHull(pxPts, pad)
+    };
+  }
+
+  async function loadSharedSpeakerData() {
+    try {
+      const res = await fetch(`${FORMANT_API_URL.replace(/\/$/, "")}/shared-data`);
+      const payload = await res.json().catch(() => ({}));
+      if (res.ok && payload.ok && Array.isArray(payload.speakerData)) {
+        sharedSpeakerData = payload.speakerData;
+        if (state.gender && state.tab === "coach") renderCoachDynamic();
+      }
+    } catch (_) {}
+  }
+
+  // ==================== EXACT KoreanVowel MIC + PRAAT ENGINE ====================
   let micStream = null;
   let audioCtx = null;
+  let analyser = null;
   let processor = null;
   let pcmChunks = [];
-  let pcmSampleRate = 44100;
+  let pcmSampleCount = 0;
+  let pcmSampleRate = 0;
   let pollTimer = null;
+  let meterRaf = null;
   let serverBusy = false;
+  let micGeneration = 0;
 
   function encodeMonoWav(samples, sampleRate) {
-    const buffer = new ArrayBuffer(44 + samples.length * 2);
+    const safeRate = Math.max(8000, Math.round(Number(sampleRate) || 16000));
+    const dataLength = samples.length * 2;
+    const buffer = new ArrayBuffer(44 + dataLength);
     const view = new DataView(buffer);
     const writeStr = (off, str) => { for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i)); };
     writeStr(0, "RIFF");
-    view.setUint32(4, 36 + samples.length * 2, true);
+    view.setUint32(4, 36 + dataLength, true);
     writeStr(8, "WAVE");
     writeStr(12, "fmt ");
     view.setUint32(16, 16, true);
     view.setUint16(20, 1, true);
     view.setUint16(22, 1, true);
-    view.setUint32(24, sampleRate, true);
-    view.setUint32(28, sampleRate * 2, true);
+    view.setUint32(24, safeRate, true);
+    view.setUint32(28, safeRate * 2, true);
     view.setUint16(32, 2, true);
     view.setUint16(34, 16, true);
     writeStr(36, "data");
-    view.setUint32(40, samples.length * 2, true);
-    let offset = 44;
+    view.setUint32(40, dataLength, true);
     for (let i = 0; i < samples.length; i++) {
-      const s = Math.max(-1, Math.min(1, samples[i]));
-      view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7fff, true);
-      offset += 2;
+      const s = Math.max(-1, Math.min(1, Number(samples[i]) || 0));
+      view.setInt16(44 + i * 2, s < 0 ? s * 0x8000 : s * 0x7fff, true);
     }
     return new Blob([buffer], { type: "audio/wav" });
   }
 
-  function getRecentWindow(seconds) {
-    const totalLen = pcmChunks.reduce((a, c) => a + c.length, 0);
-    const need = Math.round(pcmSampleRate * seconds);
-    if (totalLen < Math.round(pcmSampleRate * 0.4)) return null;
-    const merged = new Float32Array(totalLen);
-    let pos = 0;
-    for (const c of pcmChunks) { merged.set(c, pos); pos += c.length; }
-    const start = Math.max(0, totalLen - need);
-    const slice = merged.slice(start);
-    // Keep buffer bounded (~3s)
-    if (totalLen > pcmSampleRate * 3) pcmChunks = [merged.slice(totalLen - Math.round(pcmSampleRate * 2))];
-    // Check RMS energy so silence isn't sent
+  // Exact KoreanVowel 20ms active-speech trimmer (rms > 0.0035, 1.8s window ending +0.12s after speech)
+  function getRecentMicPcmWindow(seconds = 1.8) {
+    if (!pcmSampleRate || pcmSampleCount < Math.round(pcmSampleRate * 0.8)) return null;
+    const available = new Float32Array(pcmSampleCount);
+    let writeOffset = pcmSampleCount;
+    for (let i = pcmChunks.length - 1; i >= 0 && writeOffset > 0; i--) {
+      const chunk = pcmChunks[i];
+      const take = Math.min(writeOffset, chunk.length);
+      writeOffset -= take;
+      available.set(chunk.subarray(chunk.length - take), writeOffset);
+    }
+    if (writeOffset !== 0) return null;
+    const frameLength = Math.max(1, Math.round(pcmSampleRate * 0.02));
+    const hopLength = Math.max(1, Math.round(frameLength / 2));
+    let lastActiveEnd = -1;
+    for (let start = 0; start + frameLength <= available.length; start += hopLength) {
+      let sumSq = 0;
+      for (let i = start; i < start + frameLength; i++) sumSq += available[i] * available[i];
+      if (Math.sqrt(sumSq / frameLength) > 0.0035) lastActiveEnd = start + frameLength;
+    }
+    if (lastActiveEnd < 0) return null;
+    const tailSamples = Math.round(pcmSampleRate * 0.12);
+    const end = Math.min(available.length, lastActiveEnd + tailSamples);
+    const targetLength = Math.min(available.length, Math.round(pcmSampleRate * seconds));
+    const start = Math.max(0, end - targetLength);
+    const output = available.slice(start, end);
+    return output.length >= Math.round(pcmSampleRate * 0.25) ? output : null;
+  }
+
+  function updateVoiceMeter() {
+    if (!analyser || !state.micOn) return;
+    const buf = new Float32Array(analyser.fftSize);
+    analyser.getFloatTimeDomainData(buf);
     let sumSq = 0;
-    for (let i = 0; i < slice.length; i++) sumSq += slice[i] * slice[i];
-    const rms = Math.sqrt(sumSq / slice.length);
-    if (rms < 0.012) return null;
-    return slice;
+    for (let i = 0; i < buf.length; i++) sumSq += buf[i] * buf[i];
+    const rms = Math.sqrt(sumSq / buf.length);
+    const pct = Math.min(100, Math.round(rms * 420));
+    const fill = document.getElementById("micMeterFill");
+    if (fill) fill.style.width = `${pct}%`;
+    meterRaf = requestAnimationFrame(updateVoiceMeter);
   }
 
   async function sendAnalysisWindow() {
-    if (!state.micOn || serverBusy) return;
-    const samples = getRecentWindow(1.5);
+    if (!micStream || !state.micOn || serverBusy || !pcmSampleRate) return;
+    const samples = getRecentMicPcmWindow(1.8);
     if (!samples) return;
-    serverBusy = true;
+    const gen = micGeneration;
     const target = state.vowel;
+    serverBusy = true;
+    let to = null;
     try {
       const fd = new FormData();
-      fd.append("audio", encodeMonoWav(samples, pcmSampleRate), "vowel.wav");
+      fd.append("audio", encodeMonoWav(samples, pcmSampleRate), "continuous-window.wav");
       fd.append("target_vowel", target);
+      // Send exact same reference_averages structure as KoreanVowel
       const refs = REF_SERIES.map(s => ({
         gender: s.gender,
         vowel: target,
@@ -509,17 +730,21 @@
       fd.append("reference_averages", JSON.stringify(refs));
 
       const ctrl = new AbortController();
-      const to = setTimeout(() => ctrl.abort(), 16000);
+      to = setTimeout(() => ctrl.abort(), 15000);
       const res = await fetch(`${FORMANT_API_URL.replace(/\/$/, "")}/analyze`, { method: "POST", body: fd, signal: ctrl.signal });
       clearTimeout(to);
-      const data = await res.json().catch(() => ({}));
-      if (res.ok && data.ok && Number.isFinite(data.f1) && Number.isFinite(data.f2)) {
-        state.lastResult = { f1: Math.round(data.f1), f2: Math.round(data.f2), vowel: target };
-        state.micStatus = t().micListening;
-        if (state.tab === "coach") renderCoachDynamic();
+      const payload = await res.json().catch(() => ({}));
+      if (!res.ok || !payload.ok || !Number.isFinite(Number(payload.f1)) || !Number.isFinite(Number(payload.f2))) {
+        throw new Error(payload.message || "Praat analysis waiting for steady vowel");
       }
+      if (gen !== micGeneration || !micStream) return;
+      state.lastResult = { f1: Number(payload.f1), f2: Number(payload.f2), vowel: target };
+      state.micStatus = t().micListening;
+      if (state.tab === "coach") renderCoachDynamic();
     } catch (_) {
-      if (state.micOn) {
+      if (to) clearTimeout(to);
+      if (gen !== micGeneration || !micStream) return;
+      if (!state.lastResult) {
         state.micStatus = t().micWaking;
         if (state.tab === "coach") renderCoachDynamic();
       }
@@ -529,109 +754,166 @@
   }
 
   async function startMic() {
+    if (micStream) return;
     try {
-      micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+      micGeneration += 1;
+      // CRITICAL: Disable browser DSP so F1/F2 formants are NOT distorted!
+      micStream = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          channelCount: 1,
+          echoCancellation: false,
+          noiseSuppression: false,
+          autoGainControl: false
+        }
+      });
       const AC = window.AudioContext || window.webkitAudioContext;
       audioCtx = new AC();
-      pcmSampleRate = audioCtx.sampleRate;
+      if (audioCtx.state === "suspended") await audioCtx.resume();
       const src = audioCtx.createMediaStreamSource(micStream);
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 2048;
       processor = audioCtx.createScriptProcessor(4096, 1, 1);
+      pcmSampleRate = audioCtx.sampleRate;
       pcmChunks = [];
+      pcmSampleCount = 0;
+
       processor.onaudioprocess = (e) => {
-        if (!state.micOn) return;
-        pcmChunks.push(new Float32Array(e.inputBuffer.getChannelData(0)));
+        if (!micStream) return;
+        const copy = new Float32Array(e.inputBuffer.getChannelData(0));
+        pcmChunks.push(copy);
+        pcmSampleCount += copy.length;
+        const maxSamples = Math.round(pcmSampleRate * 4);
+        while (pcmSampleCount > maxSamples && pcmChunks.length) {
+          const removed = pcmChunks.shift();
+          pcmSampleCount -= removed.length;
+        }
       };
+
+      // Silent gain node so mic audio never leaks to speakers
+      const silentGain = audioCtx.createGain();
+      silentGain.gain.value = 0;
+      src.connect(analyser);
       src.connect(processor);
-      processor.connect(audioCtx.destination);
+      analyser.connect(silentGain);
+      processor.connect(silentGain);
+      silentGain.connect(audioCtx.destination);
+
       state.micOn = true;
       state.micStatus = t().micListening;
-      pollTimer = setInterval(sendAnalysisWindow, 1250);
+      meterRaf = requestAnimationFrame(updateVoiceMeter);
+      pollTimer = setInterval(sendAnalysisWindow, 800);
       render();
     } catch (_) {
-      state.micOn = false;
+      stopMic();
       state.micStatus = t().micDenied;
       render();
     }
   }
 
   function stopMic() {
+    micGeneration += 1;
     state.micOn = false;
     if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
-    if (processor) { try { processor.disconnect(); } catch (_) {} processor = null; }
+    if (meterRaf) { cancelAnimationFrame(meterRaf); meterRaf = null; }
+    if (processor) { processor.onaudioprocess = null; try { processor.disconnect(); } catch (_) {} processor = null; }
     if (audioCtx) { try { audioCtx.close(); } catch (_) {} audioCtx = null; }
     if (micStream) { micStream.getTracks().forEach(tr => tr.stop()); micStream = null; }
+    analyser = null;
     pcmChunks = [];
+    pcmSampleCount = 0;
+    pcmSampleRate = 0;
+    serverBusy = false;
+    const fill = document.getElementById("micMeterFill");
+    if (fill) fill.style.width = "0%";
     render();
   }
 
   function evaluatePronunciation(res, vowel, gender) {
     const ui = t();
-    const ref = getTargetRef(vowel, gender);
-    const df1 = res.f1 - ref.f1; // >0 = mouth too open; <0 = mouth too closed
-    const df2 = res.f2 - ref.f2; // >0 = tongue too front; <0 = tongue too back
-    const normDist = Math.hypot(df1 / 125, df2 / 270);
-    const score = Math.max(15, Math.min(100, Math.round(100 - Math.max(0, normDist - 0.35) * 42)));
+    const g = gender || "female";
+    const ref = getTargetRef(vowel, g);
+    const zone = getReferenceZone(vowel, g);
+    const pt = { x: xMap(res.f2), y: yMap(res.f1) };
+    const inside = zone && zone.hull.length >= 3 && pointInsideHull(pt, zone.hull);
+    const closest = zone && zone.hull.length >= 3 ? closestPointOnHull(pt.x, pt.y, zone.hull) : { x: xMap(ref.f2), y: yMap(ref.f1) };
 
-    if (normDist <= 0.95) {
-      return { score, isGood: true, tips: [ui.perfect], ref };
+    if (inside) {
+      return { score: 100, isGood: true, tips: [ui.perfect], ref, zone, closest };
     }
-    const tips = [];
-    if (df1 < -95) tips.push(ui.openMore);
-    else if (df1 > 95) tips.push(ui.openLess);
 
-    if (df2 > 210) {
+    const pxDist = Math.hypot(pt.x - closest.x, pt.y - closest.y);
+    const score = Math.max(20, Math.min(95, Math.round(96 - pxDist * 0.65)));
+    const tips = [];
+    // Y axis: larger y = higher F1 = wider mouth
+    if (pt.y > closest.y + 6) tips.push(ui.openLess);
+    else if (pt.y < closest.y - 6) tips.push(ui.openMore);
+    // X axis: smaller x = higher F2 = tongue more front; larger x = lower F2 = tongue more back
+    if (pt.x < closest.x - 6) {
       tips.push(ui.tongueBack);
       if (vowel === "ㅗ" || vowel === "ㅜ") tips.push(ui.roundMore);
-    } else if (df2 < -210) {
+    } else if (pt.x > closest.x + 6) {
       tips.push(ui.tongueFront);
       if (vowel === "ㅓ" || vowel === "ㅡ") tips.push(ui.roundLess);
     }
     if (!tips.length) tips.push(ui.perfect);
-    return { score, isGood: score >= 80, tips, ref };
+    return { score, isGood: score >= 85, tips, ref, zone, closest };
   }
 
   function renderVowelMapSvg() {
     const ui = t();
-    const W = 520, H = 360, padL = 44, padR = 26, padT = 32, padB = 38;
-    const xMap = f2 => padL + ((2900 - Math.max(600, Math.min(2900, f2))) / (2900 - 600)) * (W - padL - padR);
-    const yMap = f1 => padT + ((Math.max(220, Math.min(1080, f1)) - 220) / (1080 - 220)) * (H - padT - padB);
-
-    const targetRef = getTargetRef(state.vowel, state.gender);
-    const tx = xMap(targetRef.f2);
-    const ty = yMap(targetRef.f1);
+    const g = state.gender || "female";
+    const zone = getReferenceZone(state.vowel, g);
+    const hullPath = zone && zone.hull.length
+      ? "M " + zone.hull.map(p => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(" L ") + " Z"
+      : "";
+    const zoneColor = g === "male" ? "#4e7cf3" : "#9e87c9";
+    const zoneFill = g === "male" ? "rgba(78,124,243,0.18)" : "rgba(158,135,201,0.22)";
 
     const others = VOWEL_LIST.map(v => {
-      const r = getTargetRef(v.v, state.gender);
+      const r = getTargetRef(v.v, g);
       const x = xMap(r.f2), y = yMap(r.f1);
       const isSel = v.v === state.vowel;
       return `
         <g>
-          ${isSel ? `<ellipse cx="${x}" cy="${y}" rx="44" ry="34" fill="rgba(158,135,201,0.22)" stroke="#9e87c9" stroke-width="2" stroke-dasharray="5 4" />` : ""}
-          <circle cx="${x}" cy="${y}" r="${isSel ? 17 : 13}" fill="${isSel ? "#9e87c9" : "var(--surface)"}" stroke="${isSel ? "#886eb9" : "var(--border)"}" stroke-width="2" />
-          <text x="${x}" y="${y + 5}" text-anchor="middle" font-size="${isSel ? 15 : 12}" font-weight="800" fill="${isSel ? "#ffffff" : "var(--text-muted)"}">${v.v}</text>
+          <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${isSel ? 15 : 12}" fill="${isSel ? zoneColor : "var(--surface)"}" stroke="${isSel ? zoneColor : "var(--border)"}" stroke-width="2" />
+          <text x="${x.toFixed(1)}" y="${(y + 4.5).toFixed(1)}" text-anchor="middle" font-size="${isSel ? 14 : 11.5}" font-weight="800" fill="${isSel ? "#ffffff" : "var(--text-muted)"}">${v.v}</text>
         </g>
       `;
     }).join("");
 
+    const savedDots = state.attempts.map((a, idx) => {
+      const ax = xMap(a.f2), ay = yMap(a.f1);
+      return `
+        <circle cx="${ax.toFixed(1)}" cy="${ay.toFixed(1)}" r="8" fill="#7656c5" stroke="#ffffff" stroke-width="2" />
+        <text x="${ax.toFixed(1)}" y="${(ay + 3.5).toFixed(1)}" text-anchor="middle" font-size="9" font-weight="900" fill="#ffffff">${idx + 1}</text>
+      `;
+    }).join("");
+
     let userDot = "";
-    if (state.lastResult) {
+    if (state.lastResult && state.lastResult.vowel === state.vowel) {
       const ux = xMap(state.lastResult.f2);
       const uy = yMap(state.lastResult.f1);
+      const ev = evaluatePronunciation(state.lastResult, state.vowel, g);
+      const line = (!ev.isGood && ev.closest)
+        ? `<line x1="${ux.toFixed(1)}" y1="${uy.toFixed(1)}" x2="${ev.closest.x.toFixed(1)}" y2="${ev.closest.y.toFixed(1)}" stroke="#2f8f6b" stroke-width="2" stroke-dasharray="4 4" opacity="0.8" />`
+        : "";
       userDot = `
-        <line x1="${ux}" y1="${uy}" x2="${tx}" y2="${ty}" stroke="#2f8f6b" stroke-width="2" stroke-dasharray="4 4" opacity="0.7" />
-        <circle cx="${ux}" cy="${uy}" r="14" fill="rgba(47,143,107,0.22)" />
-        <circle cx="${ux}" cy="${uy}" r="7.5" fill="#2f8f6b" stroke="#ffffff" stroke-width="2.5" />
+        ${line}
+        <circle cx="${ux.toFixed(1)}" cy="${uy.toFixed(1)}" r="15" fill="rgba(47,143,107,0.22)" />
+        <circle cx="${ux.toFixed(1)}" cy="${uy.toFixed(1)}" r="7.5" fill="#2f8f6b" stroke="#ffffff" stroke-width="2.5" />
       `;
     }
 
     return `
-      <svg class="map-svg" viewBox="0 0 ${W} ${H}">
-        <rect x="${padL}" y="${padT}" width="${W - padL - padR}" height="${H - padT - padB}" rx="14" fill="var(--surface)" stroke="var(--border)" />
-        <text x="${padL + 8}" y="${padT - 10}" font-size="11" font-weight="700" fill="var(--text-light)">${ui.axisFront}</text>
-        <text x="${W - padR - 8}" y="${padT - 10}" text-anchor="end" font-size="11" font-weight="700" fill="var(--text-light)">${ui.axisBack}</text>
-        <text x="${padL + 10}" y="${padT + 18}" font-size="10.5" font-weight="700" fill="var(--text-light)">${ui.axisClosed}</text>
-        <text x="${padL + 10}" y="${H - padB - 10}" font-size="10.5" font-weight="700" fill="var(--text-light)">${ui.axisOpen}</text>
+      <svg class="map-svg" viewBox="0 0 ${MAP_W} ${MAP_H}">
+        <rect x="${PAD_L}" y="${PAD_T}" width="${MAP_W - PAD_L - PAD_R}" height="${MAP_H - PAD_T - PAD_B}" rx="14" fill="var(--surface)" stroke="var(--border)" />
+        <text x="${PAD_L + 8}" y="${PAD_T - 10}" font-size="11" font-weight="700" fill="var(--text-light)">${ui.axisFront}</text>
+        <text x="${MAP_W - PAD_R - 8}" y="${PAD_T - 10}" text-anchor="end" font-size="11" font-weight="700" fill="var(--text-light)">${ui.axisBack}</text>
+        <text x="${PAD_L + 10}" y="${PAD_T + 18}" font-size="10.5" font-weight="700" fill="var(--text-light)">${ui.axisClosed}</text>
+        <text x="${PAD_L + 10}" y="${MAP_H - PAD_B - 10}" font-size="10.5" font-weight="700" fill="var(--text-light)">${ui.axisOpen}</text>
+        ${hullPath ? `<path d="${hullPath}" fill="${zoneFill}" stroke="${zoneColor}" stroke-width="2" stroke-dasharray="5 4" stroke-linejoin="round" />` : ""}
         ${others}
+        ${savedDots}
         ${userDot}
       </svg>
     `;
@@ -640,34 +922,69 @@
   function renderCoachDynamic() {
     const mapBox = document.getElementById("coachMapBox");
     const fbBox = document.getElementById("coachFeedbackBox");
+    const tryBox = document.getElementById("coachTryBox");
     if (!mapBox || !fbBox) return;
     mapBox.innerHTML = renderVowelMapSvg();
     const ui = t();
 
-    if (!state.lastResult) {
+    if (!state.lastResult || state.lastResult.vowel !== state.vowel) {
       fbBox.className = "coach-feedback";
       fbBox.innerHTML = `
-        <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;font-weight:800;font-size:13px">
+        <div style="display:flex;align-items:center;gap:8px;font-weight:800;font-size:13.5px">
           <span class="live-dot ${state.micOn ? "on" : ""}"></span>
           <span>${state.micStatus || ui.micReady}</span>
         </div>
       `;
-      return;
+    } else {
+      const ev = evaluatePronunciation(state.lastResult, state.vowel, state.gender);
+      fbBox.className = `coach-feedback ${ev.isGood ? "good" : "warn"}`;
+      fbBox.innerHTML = `
+        <div class="score-row">
+          <span style="font-size:12.5px;font-weight:800;color:var(--text-muted)">${ui.scoreLabel}</span>
+          <span class="score-num">${ev.score}%</span>
+        </div>
+        <div class="coach-msg">${ev.tips.map(x => `<div>${x}</div>`).join("")}</div>
+        <details style="margin-top:10px;font-size:12px;color:var(--text-muted)">
+          <summary style="cursor:pointer;font-weight:700">${ui.techToggle}</summary>
+          <div style="margin-top:5px">Your F1: <strong>${Math.round(state.lastResult.f1)} Hz</strong> · F2: <strong>${Math.round(state.lastResult.f2)} Hz</strong> (${state.gender === "male" ? ui.male : ui.female} avg: ${ev.ref.f1} / ${ev.ref.f2} Hz)</div>
+        </details>
+      `;
     }
 
-    const ev = evaluatePronunciation(state.lastResult, state.vowel, state.gender);
-    fbBox.className = `coach-feedback ${ev.isGood ? "good" : "warn"}`;
-    fbBox.innerHTML = `
-      <div class="score-row">
-        <span style="font-size:12.5px;font-weight:800;color:var(--text-muted)">${ui.scoreLabel}</span>
-        <span class="score-num">${ev.score}%</span>
-      </div>
-      <div class="coach-msg">${ev.tips.map(x => `<div>${x}</div>`).join("")}</div>
-      <details style="margin-top:10px;font-size:12px;color:var(--text-muted)">
-        <summary style="cursor:pointer;font-weight:700">${ui.techToggle}</summary>
-        <div style="margin-top:5px">Your F1: <strong>${state.lastResult.f1} Hz</strong> · F2: <strong>${state.lastResult.f2} Hz</strong> (Native avg: ${ev.ref.f1} / ${ev.ref.f2} Hz)</div>
-      </details>
-    `;
+    if (tryBox) {
+      const canRecord = Boolean(state.lastResult && state.lastResult.vowel === state.vowel && state.attempts.length < 3);
+      tryBox.innerHTML = `
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-primary" id="saveTryBtn" style="flex:1;justify-content:center;padding:8px 12px;font-size:12.5px" ${canRecord ? "" : "disabled"}>
+            ${state.attempts.length >= 3 ? ui.recordDone : `${ui.recordBtn} (${state.attempts.length + 1}/3)`}
+          </button>
+          ${state.attempts.length ? `<button class="btn" id="clearTryBtn" style="padding:8px 12px;font-size:12.5px">${ui.clearBtn}</button>` : ""}
+        </div>
+        <div class="try-list">
+          ${[0, 1, 2].map(i => {
+            const a = state.attempts[i];
+            if (!a) return `<div class="try-slot"><span>${i + 1}</span><strong>${ui.waiting}</strong></div>`;
+            return `<div class="try-slot ${a.isGood ? "good" : "warn"}"><span>${i + 1} · ${a.score}%</span><strong>${a.isGood ? ui.inZone : ui.adjust}</strong></div>`;
+          }).join("")}
+        </div>
+      `;
+      const saveBtn = document.getElementById("saveTryBtn");
+      if (saveBtn) {
+        saveBtn.addEventListener("click", () => {
+          if (!state.lastResult || state.attempts.length >= 3) return;
+          const ev = evaluatePronunciation(state.lastResult, state.vowel, state.gender);
+          state.attempts.push({ f1: state.lastResult.f1, f2: state.lastResult.f2, score: ev.score, isGood: ev.isGood });
+          renderCoachDynamic();
+        });
+      }
+      const clearBtn = document.getElementById("clearTryBtn");
+      if (clearBtn) {
+        clearBtn.addEventListener("click", () => {
+          state.attempts = [];
+          renderCoachDynamic();
+        });
+      }
+    }
   }
 
   function renderVowelStrip() {
@@ -687,9 +1004,41 @@
     document.querySelectorAll(".vowel-tile").forEach(btn => {
       btn.addEventListener("click", () => {
         state.vowel = btn.dataset.v;
+        micGeneration += 1;
         state.lastResult = null;
+        state.attempts = [];
         const obj = currentVowelObj();
         playMp3(obj.audio);
+        render();
+      });
+    });
+  }
+
+  // ==================== GENDER ONBOARDING GATE ====================
+  function renderGenderGate(root) {
+    const ui = t();
+    root.innerHTML = `
+      <div class="card gender-gate">
+        <h2>${ui.gateTitle}</h2>
+        <p>${ui.gateDesc}</p>
+        <div class="gender-cards">
+          <button class="gender-choice-card" data-pick="female">
+            <span class="gender-choice-icon">👩</span>
+            <span class="gender-choice-title">♀ ${ui.female}</span>
+            <span class="gender-choice-sub">${ui.femaleSub}</span>
+          </button>
+          <button class="gender-choice-card" data-pick="male">
+            <span class="gender-choice-icon">👨</span>
+            <span class="gender-choice-title">♂ ${ui.male}</span>
+            <span class="gender-choice-sub">${ui.maleSub}</span>
+          </button>
+        </div>
+      </div>
+    `;
+    root.querySelectorAll("[data-pick]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.gender = btn.dataset.pick;
+        savePrefs();
         render();
       });
     });
@@ -699,96 +1048,92 @@
   function renderGuide(root) {
     const ui = t();
     const v = currentVowelObj();
+    const l = state.lang;
     root.innerHTML = `
       ${renderVowelStrip()}
       <div class="guide-grid">
-        <section class="card">
+        <div class="card">
           <div class="hero-vowel-row">
             <div class="hero-vowel-main">
               <div class="big-vowel-badge">${v.v}</div>
               <div>
-                <div style="font-family:var(--font-ko);font-size:28px;font-weight:900">${v.syl} <span style="font-size:16px;color:var(--primary-hover)">[${v.rom}]</span></div>
-                <div style="font-size:13.5px;color:var(--text-muted);font-weight:600">≈ ${v.cyr}</div>
+                <div style="font-family:var(--font-ko);font-size:28px;font-weight:900;line-height:1.1">${v.syl}</div>
+                <div style="font-size:14px;font-weight:700;color:var(--text-muted);margin-top:4px">[${v.rom}] · ${v.cyr}</div>
               </div>
             </div>
-            <button class="btn btn-primary" id="listenVowelBtn">🔊 ${ui.listenVowel}</button>
+            <button class="btn btn-primary" id="playMainVowelBtn">🔊 ${ui.listenVowel}</button>
           </div>
           <div class="pill-row">
-            <span class="pill">👄 ${v.mouth[state.lang]}</span>
-            <span class="pill">💋 ${v.lips[state.lang]}</span>
-            <span class="pill">👅 ${v.tongue[state.lang]}</span>
+            <span class="pill">👄 ${v.mouth[l] || v.mouth.ru}</span>
+            <span class="pill">💋 ${v.lips[l] || v.lips.ru}</span>
+            <span class="pill">👅 ${v.tongue[l] || v.tongue.ru}</span>
           </div>
-          <div class="tip-box">${v.tip[state.lang]}</div>
-          <div class="trap-box">💡 ${v.trap[state.lang]}</div>
-        </section>
-
-        <section class="card">
-          <h2 style="font-size:15.5px;font-weight:800;margin-bottom:14px">${ui.examplesTitle}</h2>
+          <div class="tip-box">${v.tip[l] || v.tip.ru}</div>
+          <div class="trap-box">💡 ${v.trap[l] || v.trap.ru}</div>
+        </div>
+        <div class="card">
+          <h3 style="font-size:15px;font-weight:800;margin-bottom:14px;color:var(--text-muted)">${ui.examplesTitle}</h3>
           <div class="example-list">
             ${v.examples.map(ex => `
               <div class="example-row">
                 <div>
                   <div class="example-word">${ex.ko}</div>
-                  <div class="example-meaning">${state.lang === "ko" ? ex.en : ex[state.lang]}</div>
+                  <div class="example-meaning">${ex[l] || ex.ru}</div>
                 </div>
-                <button class="btn" data-mp3="${ex.audio}">🔊</button>
+                <button class="btn" data-audio="${ex.audio}">🔊</button>
               </div>
             `).join("")}
           </div>
-        </section>
+        </div>
       </div>
     `;
     bindVowelStrip();
-    document.getElementById("listenVowelBtn").addEventListener("click", () => playMp3(v.audio));
-    root.querySelectorAll("[data-mp3]").forEach(b => b.addEventListener("click", () => playMp3(b.dataset.mp3)));
+    document.getElementById("playMainVowelBtn").addEventListener("click", () => playMp3(v.audio));
+    root.querySelectorAll("[data-audio]").forEach(btn => {
+      btn.addEventListener("click", () => playMp3(btn.dataset.audio));
+    });
   }
 
   function renderCoach(root) {
     const ui = t();
     const v = currentVowelObj();
+    const zoneColor = state.gender === "male" ? "#4e7cf3" : "#9e87c9";
     root.innerHTML = `
       ${renderVowelStrip()}
       <div class="coach-grid">
-        <section class="card">
+        <div class="card">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px">
-            <div style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700">
-              <span>${ui.voiceLabel}</span>
-              <div class="gender-toggle">
-                <button class="gender-btn ${state.gender === "female" ? "active" : ""}" data-g="female">${ui.female}</button>
-                <button class="gender-btn ${state.gender === "male" ? "active" : ""}" data-g="male">${ui.male}</button>
-              </div>
+            <div style="font-family:var(--font-ko);font-size:20px;font-weight:900">
+              ${v.v} (${v.syl}) · <span style="color:var(--primary-hover)">${state.gender === "male" ? "♂ " + ui.male : "♀ " + ui.female}</span>
             </div>
-            <div style="display:flex;gap:12px;font-size:12px;font-weight:700;color:var(--text-muted)">
-              <span>🟣 ${ui.legendTarget}</span>
-              <span>🟢 ${ui.legendYou}</span>
+            <div style="display:flex;gap:12px;font-size:11.5px;font-weight:700;color:var(--text-muted);flex-wrap:wrap">
+              <span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${zoneColor};margin-right:4px"></span>${ui.legendTarget}</span>
+              <span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#2f8f6b;margin-right:4px"></span>${ui.legendYou}</span>
+              <span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#7656c5;margin-right:4px"></span>${ui.legendSaved}</span>
             </div>
           </div>
           <div class="map-wrap" id="coachMapBox"></div>
-        </section>
+        </div>
 
-        <section class="card">
-          <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
-            <div class="big-vowel-badge" style="width:56px;height:56px;font-size:28px;border-radius:16px">${v.v}</div>
-            <div>
-              <div style="font-family:var(--font-ko);font-size:20px;font-weight:900">${v.syl} (${v.v})</div>
-              <div style="font-size:12.5px;color:var(--text-muted)">${v.lips[state.lang]}</div>
-            </div>
+        <div class="card">
+          <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:14px">
+            <button class="btn" id="coachListenBtn" style="justify-content:center">${ui.listenFirst} (${v.syl})</button>
+            <button class="btn ${state.micOn ? "btn-danger" : "btn-primary"}" id="micToggleBtn" style="justify-content:center;padding:12px 18px;font-size:15px">
+              ${state.micOn ? ui.micStop : ui.micStart}
+            </button>
           </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
-            <button class="btn" id="coachListenBtn">${ui.listenFirst}</button>
-            <button class="btn ${state.micOn ? "btn-danger" : "btn-primary"}" id="micToggleBtn">${state.micOn ? ui.micStop : ui.micStart}</button>
+          <div class="meter-wrap">
+            <span>${ui.micLevel}</span>
+            <div class="meter-track"><div class="meter-fill" id="micMeterFill"></div></div>
           </div>
           <div id="coachFeedbackBox"></div>
-          <div class="trap-box">💡 ${v.trap[state.lang]}</div>
-        </section>
+          <div id="coachTryBox" style="margin-bottom:12px"></div>
+          <div class="tip-box" style="margin-bottom:0;font-size:13px">${v.tip[state.lang] || v.tip.ru}</div>
+        </div>
       </div>
     `;
     bindVowelStrip();
     renderCoachDynamic();
-    root.querySelectorAll("[data-g]").forEach(b => b.addEventListener("click", () => {
-      state.gender = b.dataset.g;
-      renderCoach(root);
-    }));
     document.getElementById("coachListenBtn").addEventListener("click", () => playMp3(v.audio));
     document.getElementById("micToggleBtn").addEventListener("click", () => {
       if (state.micOn) stopMic();
@@ -796,8 +1141,11 @@
     });
   }
 
-  function startQuiz() {
-    state.quizDeck = QUIZ_PAIRS.slice().sort(() => Math.random() - 0.5).slice(0, 8);
+  function initQuiz() {
+    state.quizDeck = QUIZ_PAIRS.slice().sort(() => Math.random() - 0.5).map(item => {
+      const opts = Math.random() < 0.5 ? [item.q, item.alt] : [item.alt, item.q];
+      return { ...item, opts };
+    });
     state.quizIndex = 0;
     state.quizScore = 0;
     state.quizAnswered = false;
@@ -805,71 +1153,71 @@
 
   function renderQuiz(root) {
     const ui = t();
-    if (!state.quizDeck.length) startQuiz();
+    if (!state.quizDeck.length) initQuiz();
     if (state.quizIndex >= state.quizDeck.length) {
-      const pct = Math.round((state.quizScore / state.quizDeck.length) * 100);
       root.innerHTML = `
-        <section class="card quiz-box">
-          <h2 style="font-size:24px;font-weight:900;margin-bottom:10px">🎉 ${ui.quizDone}</h2>
-          <p style="font-size:20px;font-weight:800;color:var(--primary-hover);margin-bottom:20px">${state.quizScore} / ${state.quizDeck.length} (${pct}%)</p>
+        <div class="card quiz-box">
+          <h2 style="font-size:24px;font-weight:900;margin-bottom:10px">${ui.quizDone}</h2>
+          <div style="font-size:44px;font-weight:900;color:var(--primary-hover);margin:14px 0">${state.quizScore} / ${state.quizDeck.length}</div>
           <button class="btn btn-primary" id="quizRestartBtn">${ui.quizRestart}</button>
-        </section>
+        </div>
       `;
-      document.getElementById("quizRestartBtn").addEventListener("click", () => { startQuiz(); renderQuiz(root); });
+      document.getElementById("quizRestartBtn").addEventListener("click", () => { initQuiz(); render(); });
       return;
     }
 
     const item = state.quizDeck[state.quizIndex];
-    const choices = Math.random() < 0.5 ? [item.q, item.alt] : [item.alt, item.q];
-
+    const l = state.lang;
     root.innerHTML = `
-      <section class="card quiz-box">
-        <div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:800;color:var(--text-muted);margin-bottom:14px">
-          <span>Q ${state.quizIndex + 1} / ${state.quizDeck.length}</span>
+      <div class="card quiz-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;font-size:13px;font-weight:800;color:var(--text-muted)">
           <span class="pill">${item.contrast}</span>
+          <span>${state.quizIndex + 1} / ${state.quizDeck.length}</span>
         </div>
-        <h2 style="font-size:20px;font-weight:800;margin-bottom:14px">${ui.quizTitle}</h2>
-        <button class="btn btn-primary" id="quizPlayBtn" style="font-size:15px;padding:12px 24px">${ui.quizPlay}</button>
+        <h2 style="font-size:20px;font-weight:900;margin-bottom:16px">${ui.quizTitle}</h2>
+        <button class="btn btn-primary" id="quizPlayBtn" style="padding:12px 24px;font-size:15px">${ui.quizPlay}</button>
         <div class="quiz-choices">
-          ${choices.map(c => `
-            <button class="quiz-opt" data-ko="${c.ko}">
-              <span class="q-ko">${c.ko}</span>
-              <span class="q-tr">${state.lang === "ko" ? c.en : c[state.lang]}</span>
+          ${item.opts.map(opt => `
+            <button class="quiz-opt" data-ko="${opt.ko}">
+              <span class="q-ko">${opt.ko}</span>
+              <span class="q-tr">${opt[l] || opt.ru}</span>
             </button>
           `).join("")}
         </div>
-        <div id="quizFb"></div>
-      </section>
+        <div id="quizResult" style="min-height:28px;font-weight:800;margin-bottom:12px"></div>
+        <button class="btn btn-primary" id="quizNextBtn" style="display:none">${ui.quizNext}</button>
+      </div>
     `;
-
-    playMp3(item.q.audio);
     document.getElementById("quizPlayBtn").addEventListener("click", () => playMp3(item.q.audio));
+    playMp3(item.q.audio);
+
     root.querySelectorAll(".quiz-opt").forEach(btn => {
       btn.addEventListener("click", () => {
         if (state.quizAnswered) return;
         state.quizAnswered = true;
-        const ok = btn.dataset.ko === item.q.ko;
-        if (ok) state.quizScore++;
-        root.querySelectorAll(".quiz-opt").forEach(o => {
-          o.disabled = true;
-          if (o.dataset.ko === item.q.ko) o.classList.add("correct");
-          else if (o === btn && !ok) o.classList.add("wrong");
+        const chosen = btn.dataset.ko;
+        const isCorrect = chosen === item.q.ko;
+        if (isCorrect) state.quizScore++;
+        root.querySelectorAll(".quiz-opt").forEach(b => {
+          b.disabled = true;
+          if (b.dataset.ko === item.q.ko) b.classList.add("correct");
+          else if (b === btn && !isCorrect) b.classList.add("wrong");
         });
-        document.getElementById("quizFb").innerHTML = `
-          <div style="font-weight:800;margin-bottom:12px;color:${ok ? "var(--success)" : "var(--danger)"}">
-            ${ok ? ui.correct : `${ui.wrong} ${item.q.ko}`}
-          </div>
-          <button class="btn btn-primary" id="quizNextBtn">${ui.quizNext}</button>
-        `;
-        document.getElementById("quizNextBtn").addEventListener("click", () => {
-          state.quizIndex++;
-          state.quizAnswered = false;
-          renderQuiz(root);
-        });
+        const resEl = document.getElementById("quizResult");
+        resEl.style.color = isCorrect ? "var(--success)" : "var(--danger)";
+        resEl.textContent = isCorrect ? ui.correct : `${ui.wrong} ${item.q.ko} (${item.q[l] || item.q.ru})`;
+        document.getElementById("quizNextBtn").style.display = "inline-flex";
       });
+    });
+
+    document.getElementById("quizNextBtn").addEventListener("click", () => {
+      state.quizIndex++;
+      state.quizAnswered = false;
+      render();
     });
   }
 
+  // ==================== SHELL & RENDER ====================
   function renderChrome() {
     const ui = t();
     document.documentElement.setAttribute("data-theme", state.theme);
@@ -880,7 +1228,23 @@
     document.getElementById("tabGuide").textContent = ui.tabs.guide;
     document.getElementById("tabCoach").textContent = ui.tabs.coach;
     document.getElementById("tabQuiz").textContent = ui.tabs.quiz;
-    document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === state.tab));
+
+    const topGenderWrap = document.getElementById("topGenderWrap");
+    const topF = document.getElementById("topGenderF");
+    const topM = document.getElementById("topGenderM");
+    if (topGenderWrap && topF && topM) {
+      topGenderWrap.style.display = state.gender ? "inline-flex" : "none";
+      topF.textContent = `♀ ${ui.female}`;
+      topM.textContent = `♂ ${ui.male}`;
+      topF.classList.toggle("active", state.gender === "female");
+      topM.classList.toggle("active", state.gender === "male");
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(b => {
+      b.classList.toggle("active", b.dataset.tab === state.tab);
+      b.style.opacity = state.gender ? "1" : "0.45";
+      b.style.pointerEvents = state.gender ? "auto" : "none";
+    });
 
     const cur = LANG_META.find(m => m.code === state.lang) || LANG_META[0];
     document.getElementById("langBtn").innerHTML = `${FLAGS[cur.code]} <span>${cur.label}</span> ▾`;
@@ -890,22 +1254,29 @@
         ${FLAGS[m.code]} <span>${m.label}</span>
       </button>
     `).join("");
-    menu.querySelectorAll(".lang-opt").forEach(el => el.addEventListener("click", () => {
-      state.lang = el.dataset.lang;
-      savePrefs();
-      menu.classList.remove("open");
-      render();
-    }));
+    menu.querySelectorAll(".lang-opt").forEach(el => {
+      el.addEventListener("click", () => {
+        state.lang = el.dataset.lang;
+        savePrefs();
+        menu.classList.remove("open");
+        render();
+      });
+    });
   }
 
   function render() {
     renderChrome();
     const root = document.getElementById("app");
+    if (!state.gender) {
+      renderGenderGate(root);
+      return;
+    }
     if (state.tab === "guide") renderGuide(root);
     else if (state.tab === "coach") renderCoach(root);
     else renderQuiz(root);
   }
 
+  // Global events
   document.getElementById("themeBtn").addEventListener("click", () => {
     state.theme = state.theme === "dark" ? "light" : "dark";
     savePrefs();
@@ -916,12 +1287,28 @@
     document.getElementById("langMenu").classList.toggle("open");
   });
   document.addEventListener("click", () => document.getElementById("langMenu").classList.remove("open"));
-  document.querySelectorAll(".tab-btn").forEach(b => b.addEventListener("click", () => {
-    if (state.tab === "coach" && b.dataset.tab !== "coach" && state.micOn) stopMic();
-    state.tab = b.dataset.tab;
-    if (state.tab === "quiz") startQuiz();
-    render();
-  }));
+
+  document.querySelectorAll(".top-gender-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      if (state.gender === btn.dataset.g) return;
+      state.gender = btn.dataset.g;
+      state.attempts = [];
+      savePrefs();
+      render();
+    });
+  });
+
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      if (!state.gender) return;
+      if (state.tab === "coach" && btn.dataset.tab !== "coach" && state.micOn) stopMic();
+      state.tab = btn.dataset.tab;
+      render();
+    });
+  });
+
+  window.addEventListener("beforeunload", () => { if (state.micOn) stopMic(); });
 
   render();
+  loadSharedSpeakerData();
 })();

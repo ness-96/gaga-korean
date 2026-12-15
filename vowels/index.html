@@ -418,6 +418,116 @@
     }
     .live-dot.on { background: var(--success); box-shadow: 0 0 0 4px var(--success-soft); }
 
+    /* Topbar gender switcher */
+    .top-gender {
+      display: inline-flex;
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      border-radius: 999px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .top-gender-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .top-gender-btn.active { background: var(--primary); color: #ffffff; }
+
+    /* Gender onboarding card */
+    .gender-gate {
+      max-width: 600px;
+      margin: 28px auto;
+      text-align: center;
+      padding: 34px 26px;
+    }
+    .gender-gate h2 {
+      font-family: var(--font-ko);
+      font-size: 24px;
+      font-weight: 900;
+      margin-bottom: 10px;
+    }
+    .gender-gate p {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 24px;
+      line-height: 1.6;
+    }
+    .gender-cards {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .gender-choice-card {
+      border: 2px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      border-radius: 20px;
+      padding: 26px 16px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .gender-choice-card:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      transform: translateY(-3px);
+      box-shadow: 0 10px 26px rgba(158, 135, 201, 0.25);
+    }
+    .gender-choice-icon { font-size: 38px; line-height: 1; }
+    .gender-choice-title { font-family: var(--font-ko); font-size: 18px; font-weight: 900; }
+    .gender-choice-sub { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+
+    /* Live voice meter & 3-try history */
+    .meter-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .meter-track {
+      flex: 1;
+      height: 8px;
+      background: var(--border);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .meter-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #9e87c9, #2f8f6b);
+      transition: width 0.08s linear;
+    }
+    .try-list {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .try-slot {
+      padding: 8px 6px;
+      border-radius: 10px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      text-align: center;
+      font-size: 11.5px;
+    }
+    .try-slot.good { border-color: var(--success); background: var(--success-soft); }
+    .try-slot.warn { border-color: var(--primary); background: var(--primary-soft); }
+    .try-slot strong { display: block; font-size: 14px; font-weight: 900; }
+
     /* Quiz tab */
     .quiz-box {
       max-width: 640px;
@@ -461,6 +571,10 @@
           <span class="page-title" id="pageTitle">한글 모음 발음 코치</span>
         </div>
         <div class="topbar-actions">
+          <div class="top-gender" id="topGenderWrap" style="display:none">
+            <button class="top-gender-btn" data-g="female" id="topGenderF">♀ 여성</button>
+            <button class="top-gender-btn" data-g="male" id="topGenderM">♂ 남성</button>
+          </div>
           <button class="icon-btn" id="themeBtn" title="Dark Mode">🌙</button>
           <div class="lang-dropdown">
             <button class="icon-btn" id="langBtn"></button>
@@ -478,6 +592,6 @@
 
   <main class="container" id="app"></main>
 
-  <script src="app.js?v=1"></script>
+  <script src="app.js?v=2"></script>
 </body>
 </html>
