@@ -31,6 +31,14 @@
 
   function getTargetRef(vowel, gender) {
     const g = gender || "female";
+    const raw = sharedSpeakerData
+      .filter(d => d && d.vowel === vowel && d.gender === g && Number.isFinite(Number(d.f1)) && Number.isFinite(Number(d.f2)));
+    if (raw.length >= 3) {
+      const f1s = raw.map(d => Number(d.f1)).sort((a, b) => a - b);
+      const f2s = raw.map(d => Number(d.f2)).sort((a, b) => a - b);
+      const mid = Math.floor(raw.length / 2);
+      return { f1: Math.round(f1s[mid]), f2: Math.round(f2s[mid]) };
+    }
     const list = REF_SERIES.filter(s => s.gender === g).map(s => s.values[vowel]);
     const f1 = Math.round(list.reduce((a, b) => a + b[0], 0) / list.length);
     const f2 = Math.round(list.reduce((a, b) => a + b[1], 0) / list.length);
@@ -484,13 +492,15 @@
   function t() { return UI[state.lang] || UI.ru; }
   function currentVowelObj() { return VOWEL_LIST.find(x => x.v === state.vowel) || VOWEL_LIST[0]; }
 
-  // Clean Google Korean TTS audio (with cache-buster v=2)
+  // Gender-matched audio: flat-pitch monotone .wav for 8 vowels, natural .mp3 for words
   let activeAudio = null;
   function playMp3(key) {
     if (activeAudio) {
       try { activeAudio.pause(); activeAudio.currentTime = 0; } catch (_) {}
     }
-    const a = new Audio(`audio/${key}.mp3?v=2`);
+    const dir = state.gender === "male" ? "m" : "f";
+    const ext = key.startsWith("v_") ? "wav" : "mp3";
+    const a = new Audio(`audio/${dir}/${key}.${ext}?v=3`);
     activeAudio = a;
     a.play().catch(() => {});
   }
@@ -638,6 +648,20 @@
   let meterRaf = null;
   let serverBusy = false;
   let micGeneration = 0;
+  let recentReadings = []; // sliding window (max 3) for spike-free median smoothing
+
+  function pickGenderMatchedFormants(payload, gender) {
+    const wantCeiling = gender === "male" ? 5000 : 5500;
+    const cands = Array.isArray(payload.ceilingCandidates) ? payload.ceilingCandidates : [];
+    const matched = cands.find(c =>
+      Math.abs(Number(c.formantCeiling) - wantCeiling) < 100 &&
+      Number.isFinite(Number(c.f1)) && Number.isFinite(Number(c.f2))
+    );
+    const f1 = matched ? Number(matched.f1) : Number(payload.f1);
+    const f2 = matched ? Number(matched.f2) : Number(payload.f2);
+    if (!Number.isFinite(f1) || !Number.isFinite(f2) || f1 < 180 || f2 > 3150 || f2 - f1 < 140) return null;
+    return { f1, f2 };
+  }
 
   function encodeMonoWav(samples, sampleRate) {
     const safeRate = Math.max(8000, Math.round(Number(sampleRate) || 16000));
@@ -737,7 +761,14 @@
         throw new Error(payload.message || "Praat analysis waiting for steady vowel");
       }
       if (gen !== micGeneration || !micStream) return;
-      state.lastResult = { f1: Number(payload.f1), f2: Number(payload.f2), vowel: target };
+      const picked = pickGenderMatchedFormants(payload, state.gender);
+      if (!picked) return;
+      recentReadings.push(picked);
+      if (recentReadings.length > 3) recentReadings.shift();
+      const f1s = recentReadings.map(r => r.f1).sort((a, b) => a - b);
+      const f2s = recentReadings.map(r => r.f2).sort((a, b) => a - b);
+      const mid = Math.floor(recentReadings.length / 2);
+      state.lastResult = { f1: f1s[mid], f2: f2s[mid], vowel: target };
       state.micStatus = t().micListening;
       if (state.tab === "coach") renderCoachDynamic();
     } catch (_) {
@@ -822,6 +853,7 @@
     pcmSampleCount = 0;
     pcmSampleRate = 0;
     serverBusy = false;
+    recentReadings = [];
     const fill = document.getElementById("micMeterFill");
     if (fill) fill.style.width = "0%";
     render();
@@ -1004,6 +1036,7 @@
       btn.addEventListener("click", () => {
         state.vowel = btn.dataset.v;
         micGeneration += 1;
+        recentReadings = [];
         state.lastResult = null;
         state.attempts = [];
         const obj = currentVowelObj();
@@ -1291,6 +1324,7 @@
     btn.addEventListener("click", () => {
       if (state.gender === btn.dataset.g) return;
       state.gender = btn.dataset.g;
+      recentReadings = [];
       state.attempts = [];
       savePrefs();
       render();
