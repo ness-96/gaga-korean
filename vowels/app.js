@@ -492,18 +492,9 @@
   function t() { return UI[state.lang] || UI.ru; }
   function currentVowelObj() { return VOWEL_LIST.find(x => x.v === state.vowel) || VOWEL_LIST[0]; }
 
-  // Gender-matched audio: flat-pitch monotone .wav for 8 vowels, natural .mp3 for words
-  let activeAudio = null;
-  function playMp3(key) {
-    if (activeAudio) {
-      try { activeAudio.pause(); activeAudio.currentTime = 0; } catch (_) {}
-    }
-    const dir = state.gender === "male" ? "m" : "f";
-    const ext = key.startsWith("v_") ? "wav" : "mp3";
-    const a = new Audio(`audio/${dir}/${key}.${ext}?v=4`);
-    activeAudio = a;
-    a.play().catch(() => {});
-  }
+  // Audio disabled until real human / studio voice recordings are added
+  const AUDIO_ENABLED = false;
+  function playMp3() {}
 
   // ==================== SHARED NATIVE SPEAKER DATA + CONVEX HULL (KoreanVowel exact logic) ====================
   const MAP_W = 540, MAP_H = 380, PAD_L = 46, PAD_R = 24, PAD_T = 32, PAD_B = 38;
@@ -1093,7 +1084,7 @@
                 <div style="font-size:14px;font-weight:700;color:var(--text-muted);margin-top:4px">[${v.rom}] · ${v.cyr}</div>
               </div>
             </div>
-            <button class="btn btn-primary" id="playMainVowelBtn">🔊 ${ui.listenVowel}</button>
+            ${AUDIO_ENABLED ? `<button class="btn btn-primary" id="playMainVowelBtn">🔊 ${ui.listenVowel}</button>` : ""}
           </div>
           <div class="pill-row">
             <span class="pill">👄 ${v.mouth[l] || v.mouth.ru}</span>
@@ -1112,7 +1103,7 @@
                   <div class="example-word">${ex.ko}</div>
                   <div class="example-meaning">${ex[l] || ex.ru}</div>
                 </div>
-                <button class="btn" data-audio="${ex.audio}">🔊</button>
+                ${AUDIO_ENABLED ? `<button class="btn" data-audio="${ex.audio}">🔊</button>` : ""}
               </div>
             `).join("")}
           </div>
@@ -1120,7 +1111,8 @@
       </div>
     `;
     bindVowelStrip();
-    document.getElementById("playMainVowelBtn").addEventListener("click", () => playMp3(v.audio));
+    const playMain = document.getElementById("playMainVowelBtn");
+    if (playMain) playMain.addEventListener("click", () => playMp3(v.audio));
     root.querySelectorAll("[data-audio]").forEach(btn => {
       btn.addEventListener("click", () => playMp3(btn.dataset.audio));
     });
@@ -1149,7 +1141,7 @@
 
         <div class="card">
           <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:14px">
-            <button class="btn" id="coachListenBtn" style="justify-content:center">${ui.listenFirst} (${v.syl})</button>
+            ${AUDIO_ENABLED ? `<button class="btn" id="coachListenBtn" style="justify-content:center">${ui.listenFirst} (${v.syl})</button>` : ""}
             <button class="btn ${state.micOn ? "btn-danger" : "btn-primary"}" id="micToggleBtn" style="justify-content:center;padding:12px 18px;font-size:15px">
               ${state.micOn ? ui.micStop : ui.micStart}
             </button>
@@ -1166,7 +1158,8 @@
     `;
     bindVowelStrip();
     renderCoachDynamic();
-    document.getElementById("coachListenBtn").addEventListener("click", () => playMp3(v.audio));
+    const coachListen = document.getElementById("coachListenBtn");
+    if (coachListen) coachListen.addEventListener("click", () => playMp3(v.audio));
     document.getElementById("micToggleBtn").addEventListener("click", () => {
       if (state.micOn) stopMic();
       else startMic();
@@ -1259,7 +1252,9 @@
     document.getElementById("pageTitle").textContent = ui.title;
     document.getElementById("tabGuide").textContent = ui.tabs.guide;
     document.getElementById("tabCoach").textContent = ui.tabs.coach;
-    document.getElementById("tabQuiz").textContent = ui.tabs.quiz;
+    const tabQuiz = document.getElementById("tabQuiz");
+    tabQuiz.textContent = ui.tabs.quiz;
+    tabQuiz.style.display = AUDIO_ENABLED ? "" : "none";
 
     const topGenderWrap = document.getElementById("topGenderWrap");
     const topF = document.getElementById("topGenderF");
