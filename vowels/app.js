@@ -500,7 +500,7 @@
     }
     const dir = state.gender === "male" ? "m" : "f";
     const ext = key.startsWith("v_") ? "wav" : "mp3";
-    const a = new Audio(`audio/${dir}/${key}.${ext}?v=3`);
+    const a = new Audio(`audio/${dir}/${key}.${ext}?v=4`);
     activeAudio = a;
     a.play().catch(() => {});
   }
