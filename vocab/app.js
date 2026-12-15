@@ -9,6 +9,22 @@
 
   const COURSES = [
     {
+      id: "vowels",
+      badgeClass: "badge-vowels",
+      badge: { ru: "Фонетика · 8 гласных", uk: "Фонетика · 8 голосних", en: "Pronunciation · 8 Vowels", ko: "기초 발음 · 8개 단모음" },
+      titleKo: "한글 모음 발음",
+      sub: { ru: "AI-тренажёр гласных (ㅏ ㅓ ㅗ ㅜ ㅡ ㅣ ㅐ ㅔ)", uk: "AI-тренажер голосних (ㅏ ㅓ ㅗ ㅜ ㅡ ㅣ ㅐ ㅔ)", en: "AI Vowel Coach (ㅏ ㅓ ㅗ ㅜ ㅡ ㅣ ㅐ ㅔ)", ko: "모음 발음 AI 코치 (ㅏ ㅓ ㅗ ㅜ ㅡ ㅣ ㅐ ㅔ)" },
+      desc: {
+        ru: "Положение губ и языка, озвучка носителя, AI-проверка микрофоном в реальном времени и тест на похожие звуки.",
+        uk: "Положення губ і язика, озвучка носія, AI-перевірка мікрофоном у реальному часі та тест на схожі звуки.",
+        en: "Mouth & tongue guide, native audio, real-time AI microphone coach, and confusing-vowel listening quiz.",
+        ko: "입 모양·혀 위치 가이드, 원어민 음성, 실시간 마이크 AI 발음 교정 및 헷갈리는 모음 듣기 퀴즈."
+      },
+      status: "external",
+      url: "../vowels/",
+      footNote: { ru: "8 гласных · AI-коуч · Квиз", uk: "8 голосних · AI-коуч · Тест", en: "8 Vowels · AI Coach · Quiz", ko: "8개 모음 · 실시간 AI 교정 · 퀴즈" }
+    },
+    {
       id: "b1",
       badgeClass: "badge-b1",
       badge: { ru: "Уровень 1 · 1–16", uk: "Рівень 1 · 1–16", en: "Level 1 · 1–16", ko: "1급 · 1~16과" },
@@ -598,7 +614,7 @@
       const footLeft = c.status === "live"
         ? `${done} / ${total} ${ui.wordsUnit}`
         : c.status === "external"
-          ? "ness-96.github.io/TOPIK2"
+          ? (c.footNote ? (c.footNote[state.lang] || c.footNote.ru) : "ness-96.github.io/TOPIK2")
           : ui.statusSoon;
       const footRight = c.status === "live"
         ? `<span class="course-arrow">${ui.openCourse}</span>`
