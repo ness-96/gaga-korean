@@ -233,18 +233,16 @@
   ];
 
   const QUIZ_PAIRS = [
-    { q: { ko: "커피", audio: "w_keopi", ru: "кофе", uk: "кава", en: "coffee" }, alt: { ko: "코피", audio: "w_kopi", ru: "кровь из носа", uk: "кров із носа", en: "nosebleed" }, contrast: "ㅓ vs ㅗ" },
-    { q: { ko: "코피", audio: "w_kopi", ru: "кровь из носа", uk: "кров із носа", en: "nosebleed" }, alt: { ko: "커피", audio: "w_keopi", ru: "кофе", uk: "кава", en: "coffee" }, contrast: "ㅓ vs ㅗ" },
-    { q: { ko: "벌", audio: "w_beol", ru: "пчела", uk: "бджола", en: "bee" }, alt: { ko: "볼", audio: "w_bol", ru: "щека", uk: "щока", en: "cheek" }, contrast: "ㅓ vs ㅗ" },
-    { q: { ko: "볼", audio: "w_bol", ru: "щека", uk: "щока", en: "cheek" }, alt: { ko: "벌", audio: "w_beol", ru: "пчела", uk: "бджола", en: "bee" }, contrast: "ㅓ vs ㅗ" },
-    { q: { ko: "멀다", audio: "w_meolda", ru: "далёкий", uk: "далекий", en: "far" }, alt: { ko: "몰다", audio: "w_molda", ru: "водить (машину)", uk: "керувати авто", en: "to drive" }, contrast: "ㅓ vs ㅗ" },
-    { q: { ko: "글", audio: "w_geul", ru: "текст", uk: "текст", en: "text" }, alt: { ko: "굴", audio: "w_gul", ru: "устрица", uk: "устриця", en: "oyster" }, contrast: "ㅡ vs ㅜ" },
-    { q: { ko: "굴", audio: "w_gul", ru: "устрица", uk: "устриця", en: "oyster" }, alt: { ko: "글", audio: "w_geul", ru: "текст", uk: "текст", en: "text" }, contrast: "ㅡ vs ㅜ" },
-    { q: { ko: "그", audio: "w_geu", ru: "тот", uk: "той", en: "that" }, alt: { ko: "구", audio: "w_gu", ru: "девять (9)", uk: "дев'ять (9)", en: "nine (9)" }, contrast: "ㅡ vs ㅜ" },
-    { q: { ko: "발", audio: "w_bal", ru: "нога (ступня)", uk: "ступня", en: "foot" }, alt: { ko: "벌", audio: "w_beol", ru: "пчела", uk: "бджола", en: "bee" }, contrast: "ㅏ vs ㅓ" },
-    { q: { ko: "산", audio: "w_san", ru: "гора", uk: "гора", en: "mountain" }, alt: { ko: "선", audio: "w_seon", ru: "линия", uk: "лінія", en: "line" }, contrast: "ㅏ vs ㅓ" },
-    { q: { ko: "길", audio: "w_gil", ru: "дорога", uk: "дорога", en: "road" }, alt: { ko: "글", audio: "w_geul", ru: "текст", uk: "текст", en: "text" }, contrast: "ㅣ vs ㅡ" },
-    { q: { ko: "어", audio: "v_eo", ru: "гласная ㅓ", uk: "голосна ㅓ", en: "vowel ㅓ" }, alt: { ko: "오", audio: "v_o", ru: "гласная ㅗ", uk: "голосна ㅗ", en: "vowel ㅗ" }, contrast: "ㅓ vs ㅗ" }
+    { q: { ko: "어 (ㅓ)", audio: "v_eo", ru: "гласная ㅓ (открытый о)", uk: "голосна ㅓ (відкритий о)", en: "vowel ㅓ (unrounded)" }, alt: { ko: "오 (ㅗ)", audio: "v_o", ru: "гласная ㅗ (круглый о)", uk: "голосна ㅗ (круглий о)", en: "vowel ㅗ (rounded)" }, contrast: "ㅓ vs ㅗ" },
+    { q: { ko: "오 (ㅗ)", audio: "v_o", ru: "гласная ㅗ (круглый о)", uk: "голосна ㅗ (круглий о)", en: "vowel ㅗ (rounded)" }, alt: { ko: "어 (ㅓ)", audio: "v_eo", ru: "гласная ㅓ (открытый о)", uk: "голосна ㅓ (відкритий о)", en: "vowel ㅓ (unrounded)" }, contrast: "ㅓ vs ㅗ" },
+    { q: { ko: "으 (ㅡ)", audio: "v_eu", ru: "гласная ㅡ (плоские губы)", uk: "голосна ㅡ (пласкі губи)", en: "vowel ㅡ (flat lips)" }, alt: { ko: "우 (ㅜ)", audio: "v_u", ru: "гласная ㅜ (губы вперёд)", uk: "голосна ㅜ (губи вперед)", en: "vowel ㅜ (rounded lips)" }, contrast: "ㅡ vs ㅜ" },
+    { q: { ko: "우 (ㅜ)", audio: "v_u", ru: "гласная ㅜ (губы вперёд)", uk: "голосна ㅜ (губи вперед)", en: "vowel ㅜ (rounded lips)" }, alt: { ko: "으 (ㅡ)", audio: "v_eu", ru: "гласная ㅡ (плоские губы)", uk: "голосна ㅡ (пласкі губи)", en: "vowel ㅡ (flat lips)" }, contrast: "ㅡ vs ㅜ" },
+    { q: { ko: "아 (ㅏ)", audio: "v_a", ru: "гласная ㅏ (рот широко)", uk: "голосна ㅏ (рот широко)", en: "vowel ㅏ (wide open)" }, alt: { ko: "어 (ㅓ)", audio: "v_eo", ru: "гласная ㅓ (полуоткрыт)", uk: "голосна ㅓ (напіввідкритий)", en: "vowel ㅓ (half-open)" }, contrast: "ㅏ vs ㅓ" },
+    { q: { ko: "어 (ㅓ)", audio: "v_eo", ru: "гласная ㅓ (полуоткрыт)", uk: "голосна ㅓ (напіввідкритий)", en: "vowel ㅓ (half-open)" }, alt: { ko: "아 (ㅏ)", audio: "v_a", ru: "гласная ㅏ (рот широко)", uk: "голосна ㅏ (рот широко)", en: "vowel ㅏ (wide open)" }, contrast: "ㅏ vs ㅓ" },
+    { q: { ko: "이 (ㅣ)", audio: "v_i", ru: "гласная ㅣ (язык впереди)", uk: "голосна ㅣ (язик спереду)", en: "vowel ㅣ (front)" }, alt: { ko: "으 (ㅡ)", audio: "v_eu", ru: "гласная ㅡ (язык сзади)", uk: "голосна ㅡ (язик позаду)", en: "vowel ㅡ (back)" }, contrast: "ㅣ vs ㅡ" },
+    { q: { ko: "으 (ㅡ)", audio: "v_eu", ru: "гласная ㅡ (язык сзади)", uk: "голосна ㅡ (язик позаду)", en: "vowel ㅡ (back)" }, alt: { ko: "이 (ㅣ)", audio: "v_i", ru: "гласная ㅣ (язык впереди)", uk: "голосна ㅣ (язик спереду)", en: "vowel ㅣ (front)" }, contrast: "ㅣ vs ㅡ" },
+    { q: { ko: "오 (ㅗ)", audio: "v_o", ru: "гласная ㅗ", uk: "голосна ㅗ", en: "vowel ㅗ" }, alt: { ko: "우 (ㅜ)", audio: "v_u", ru: "гласная ㅜ", uk: "голосна ㅜ", en: "vowel ㅜ" }, contrast: "ㅗ vs ㅜ" },
+    { q: { ko: "우 (ㅜ)", audio: "v_u", ru: "гласная ㅜ", uk: "голосна ㅜ", en: "vowel ㅜ" }, alt: { ko: "오 (ㅗ)", audio: "v_o", ru: "гласная ㅗ", uk: "голосна ㅗ", en: "vowel ㅗ" }, contrast: "ㅗ vs ㅜ" }
   ];
 
   const UI = {
@@ -492,9 +490,19 @@
   function t() { return UI[state.lang] || UI.ru; }
   function currentVowelObj() { return VOWEL_LIST.find(x => x.v === state.vowel) || VOWEL_LIST[0]; }
 
-  // Audio disabled until real human / studio voice recordings are added
-  const AUDIO_ENABLED = false;
-  function playMp3() {}
+  // Real human recorded audio for the 8 Korean monophthongs (zero TTS!)
+  const AUDIO_ENABLED = true;
+  const WORD_AUDIO_ENABLED = false;
+  let activeAudio = null;
+  function playMp3(key) {
+    if (!key || !key.startsWith("v_")) return;
+    if (activeAudio) {
+      try { activeAudio.pause(); activeAudio.currentTime = 0; } catch (_) {}
+    }
+    const a = new Audio(`audio/${key}.wav?v=5`);
+    activeAudio = a;
+    a.play().catch(() => {});
+  }
 
   // ==================== SHARED NATIVE SPEAKER DATA + CONVEX HULL (KoreanVowel exact logic) ====================
   const MAP_W = 540, MAP_H = 380, PAD_L = 46, PAD_R = 24, PAD_T = 32, PAD_B = 38;
@@ -1103,7 +1111,7 @@
                   <div class="example-word">${ex.ko}</div>
                   <div class="example-meaning">${ex[l] || ex.ru}</div>
                 </div>
-                ${AUDIO_ENABLED ? `<button class="btn" data-audio="${ex.audio}">🔊</button>` : ""}
+                ${WORD_AUDIO_ENABLED ? `<button class="btn" data-audio="${ex.audio}">🔊</button>` : ""}
               </div>
             `).join("")}
           </div>
