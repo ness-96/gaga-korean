@@ -484,14 +484,13 @@
   function t() { return UI[state.lang] || UI.ru; }
   function currentVowelObj() { return VOWEL_LIST.find(x => x.v === state.vowel) || VOWEL_LIST[0]; }
 
-  // Gender-matched high-quality natural-speed audio
+  // Clean Google Korean TTS audio (with cache-buster v=2)
   let activeAudio = null;
   function playMp3(key) {
     if (activeAudio) {
       try { activeAudio.pause(); activeAudio.currentTime = 0; } catch (_) {}
     }
-    const dir = state.gender === "male" ? "m" : "f";
-    const a = new Audio(`audio/${dir}/${key}.mp3`);
+    const a = new Audio(`audio/${key}.mp3?v=2`);
     activeAudio = a;
     a.play().catch(() => {});
   }
