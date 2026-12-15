@@ -488,6 +488,27 @@
       .replace(/"/g, "&quot;");
   }
 
+  function emojiToCodepoint(emoji) {
+    return Array.from(String(emoji || "📘"))
+      .map(ch => ch.codePointAt(0).toString(16))
+      .filter(cp => cp !== "fe0f")
+      .join("-");
+  }
+
+  function renderWordVisual(w, cls) {
+    const emoji = (window.WORD_EMOJI && window.WORD_EMOJI[w.id]) || "📘";
+    const cp = emojiToCodepoint(emoji);
+    const primaryUrl = `https://cdn.jsdelivr.net/npm/@lobehub/fluent-emoji-3d@latest/assets/${cp}.webp`;
+    const fallbackUrl = `https://cdn.jsdelivr.net/npm/emoji-datasource-apple@15.1.2/img/apple/64/${cp}.png`;
+    return `
+      <span class="${cls}" aria-hidden="true">
+        <img src="${primaryUrl}" alt="" loading="lazy" decoding="async"
+          onerror="if(!this.dataset.f){this.dataset.f='1';this.src='${fallbackUrl}';}else{this.parentElement.classList.add('fb');}" />
+        <span class="emoji-fb">${escapeHtml(emoji)}</span>
+      </span>
+    `;
+  }
+
   function shuffle(arr) {
     const a = arr.slice();
     for (let i = a.length - 1; i > 0; i--) {
@@ -850,8 +871,11 @@
       <article class="word-card ${isMastered ? "mastered" : ""}" data-id="${w.id}">
         <div class="word-top">
           <div class="word-main">
-            <span class="word-ko">${escapeHtml(w.word)}</span>
-            <span class="pos-badge">${escapeHtml(w.pos)}</span>
+            ${renderWordVisual(w, "word-visual")}
+            <div class="word-title-wrap">
+              <span class="word-ko">${escapeHtml(w.word)}</span>
+              <span class="pos-badge">${escapeHtml(w.pos)}</span>
+            </div>
           </div>
           <div class="card-btns">
             <button class="mini-btn tts-word-btn" data-audio="${w.id}_w" data-text="${escapeHtml(w.word)}" title="Listen">🔊</button>
@@ -1005,6 +1029,7 @@
               <div class="fc-hint">${ui.fcFlipHint}</div>
             </div>
             <div class="fc-face fc-back">
+              ${renderWordVisual(w, "fc-visual")}
               <div class="fc-meaning">${escapeHtml(getMeaning(w))}</div>
               ${state.lang !== "ko" ? `<div class="word-ko-def">${escapeHtml(w.ko)}</div>` : ""}
               <div class="fc-ex">
