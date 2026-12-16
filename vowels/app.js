@@ -490,7 +490,7 @@
   function t() { return UI[state.lang] || UI.ru; }
   function currentVowelObj() { return VOWEL_LIST.find(x => x.v === state.vowel) || VOWEL_LIST[0]; }
 
-  // Real human recorded audio for the 8 Korean monophthongs (zero TTS!)
+  // Seed-VC neural voice-converted audio based on real native human articulation (f & m)
   const AUDIO_ENABLED = true;
   const WORD_AUDIO_ENABLED = false;
   let activeAudio = null;
@@ -499,7 +499,8 @@
     if (activeAudio) {
       try { activeAudio.pause(); activeAudio.currentTime = 0; } catch (_) {}
     }
-    const a = new Audio(`audio/${key}.wav?v=5`);
+    const dir = state.gender === "male" ? "m" : "f";
+    const a = new Audio(`audio/${dir}/${key}.wav?v=6`);
     activeAudio = a;
     a.play().catch(() => {});
   }
