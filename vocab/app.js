@@ -119,7 +119,7 @@
       bookmarks: "Избранное",
       lessonPrefix: "Урок",
       wordsUnit: "слов",
-      tabs: { study: "Словарь", flashcard: "Карточки", quiz: "Тест", writing: "Письмо" },
+      tabs: { study: "Словарь", flashcard: "Карточки", quiz: "Тест", reading: "📖 Мини-чтение", practice: "🎮 Практика", writing: "Письмо" },
       grammarTitle: "Грамматика и заметки урока",
       searchPh: "Поиск по корейскому или переводу...",
       allCat: "Все категории",
@@ -170,7 +170,7 @@
       bookmarks: "Обране",
       lessonPrefix: "Урок",
       wordsUnit: "слів",
-      tabs: { study: "Словник", flashcard: "Картки", quiz: "Тест", writing: "Письмо" },
+      tabs: { study: "Словник", flashcard: "Картки", quiz: "Тест", reading: "📖 Міні-читання", practice: "🎮 Практика", writing: "Письмо" },
       grammarTitle: "Граматика та нотатки уроку",
       searchPh: "Пошук корейською або перекладом...",
       allCat: "Усі категорії",
@@ -221,7 +221,7 @@
       bookmarks: "Starred",
       lessonPrefix: "Lesson",
       wordsUnit: "words",
-      tabs: { study: "Vocabulary", flashcard: "Flashcards", quiz: "Quiz", writing: "Writing" },
+      tabs: { study: "Vocabulary", flashcard: "Flashcards", quiz: "Quiz", reading: "📖 Mini Reading", practice: "🎮 Practice", writing: "Writing" },
       grammarTitle: "Lesson Grammar & Notes",
       searchPh: "Search Korean or translation...",
       allCat: "All Categories",
@@ -272,7 +272,7 @@
       bookmarks: "즐겨찾기",
       lessonPrefix: "과",
       wordsUnit: "단어",
-      tabs: { study: "단어장", flashcard: "플래시카드", quiz: "퀴즈", writing: "문장 쓰기" },
+      tabs: { study: "단어장", flashcard: "플래시카드", quiz: "퀴즈", reading: "📖 미니 읽기", practice: "🎮 심화 연습", writing: "문장 쓰기" },
       grammarTitle: "단원 핵심 문법 & 어휘 노트",
       searchPh: "한국어 단어 또는 뜻 검색...",
       allCat: "전체 카테고리",
@@ -334,7 +334,24 @@
     tab: "study",
     mastered: new Set(saved.mastered || []),
     starred: new Set(saved.starred || []),
+    wrongIds: new Set(saved.wrongIds || []),
     writing: saved.writing || {},
+    // Reading & Practice state
+    readingShowTrans: false,
+    readingPop: null,
+    readingAnswers: {},
+    practiceMode: "scramble", // 'scramble' | 'match' | 'listen' | 'dialogue' | 'nuance' | 'clinic'
+    scrambleIdx: 0,
+    scramblePicked: [],
+    scrambleChecked: null,
+    matchRound: 0,
+    listenIdx: 0,
+    listenAnswered: false,
+    listenDeck: [],
+    dialogueAns: null,
+    nuanceAns: {},
+    clinicIdx: 0,
+    clinicAnswered: false,
     // Study filters
     search: "",
     catFilter: "all",
@@ -366,6 +383,7 @@
         lessonByCourse: state.lessonByCourse,
         mastered: Array.from(state.mastered),
         starred: Array.from(state.starred),
+        wrongIds: Array.from(state.wrongIds),
         writing: state.writing
       }));
     } catch (_) {}
@@ -709,6 +727,15 @@
         state.fcDeck = [];
         state.quizDeck = [];
         state.writingWordIds = [];
+        state.readingShowTrans = false;
+        state.readingPop = null;
+        state.readingAnswers = {};
+        state.scrambleIdx = 0;
+        state.scramblePicked = [];
+        state.scrambleChecked = null;
+        state.listenDeck = [];
+        state.dialogueAns = null;
+        state.nuanceAns = {};
         saveStore();
         closeDrawer();
         renderAll();
@@ -734,6 +761,15 @@
     document.getElementById("tabStudy").textContent = ui.tabs.study;
     document.getElementById("tabFlashcard").textContent = ui.tabs.flashcard;
     document.getElementById("tabQuiz").textContent = ui.tabs.quiz;
+    const tabReadingEl = document.getElementById("tabReading");
+    const tabPracticeEl = document.getElementById("tabPractice");
+    const hasReading = Boolean(window.COURSE_READINGS && window.COURSE_READINGS[state.courseId]);
+    if (tabReadingEl) {
+      tabReadingEl.textContent = ui.tabs.reading;
+      tabReadingEl.style.display = hasReading ? "" : "none";
+      if (!hasReading && state.tab === "reading") state.tab = "study";
+    }
+    if (tabPracticeEl) tabPracticeEl.textContent = ui.tabs.practice;
     document.getElementById("tabWriting").textContent = ui.tabs.writing;
 
     document.querySelectorAll(".tab-btn").forEach(b => {
@@ -1248,7 +1284,7 @@
     function showFeedback(isRight) {
       state.quizAnswered = true;
       if (isRight) state.quizScore++;
-      else state.quizWrong.push(qWord);
+      else { state.quizWrong.push(qWord); recordWrongWord(qWord.id); }
 
       const fb = document.getElementById("quizFeedback");
       fb.innerHTML = `
@@ -1368,11 +1404,699 @@
     });
   }
 
+  // ==================== MINI READING TAB ====================
+  const PRACTICE_UI = {
+    ru: {
+      listenAll: "🔊 Слушать весь текст",
+      showTrans: "🌐 Показать перевод",
+      hideTrans: "🌐 Скрыть перевод",
+      hlHint: "💡 Нажмите на выделенное слово в тексте, чтобы увидеть перевод.",
+      noReading: "Для этого урока текст для чтения скоро будет добавлен.",
+      modes: {
+        scramble: "🧩 Собери предложение",
+        match: "🔗 Спид-матч",
+        listen: "🎧 Аудирование",
+        dialogue: "💬 Мини-диалог",
+        nuance: "⚖️ Нюансы",
+        clinic: "🩺 Работа над ошибками"
+      },
+      scrambleTitle: "Соберите предложение по порядку",
+      scrambleClear: "Сбросить",
+      scrambleCheck: "Проверить",
+      scrambleNext: "Следующее →",
+      scrambleOk: "✓ Отлично! Правильный порядок слов!",
+      scrambleBad: "✕ Почти! Правильный порядок:",
+      matchTitle: "Соедините слово и перевод",
+      matchDone: "🎉 Раунд пройден!",
+      matchNext: "Следующие 5 слов →",
+      listenTitle: "Послушайте и выберите правильное слово",
+      listenPlay: "🔊 Слушать слово",
+      dialogueTitle: "Заполните пропуск в диалоге",
+      nuanceTitle: "Выберите правильное слово по контексту",
+      clinicTitle: "Повторение сложных слов",
+      clinicEmpty: "🎉 Пока нет ошибок! Ошибочные слова из тестов и практики будут собираться здесь автоматически.",
+      clinicCleared: "✓ Слово усвоено и убрано из списка ошибок!",
+      clinicRemain: "Осталось повторить:"
+    },
+    uk: {
+      listenAll: "🔊 Слухати весь текст",
+      showTrans: "🌐 Показати переклад",
+      hideTrans: "🌐 Сховати переклад",
+      hlHint: "💡 Натисніть на виділене слово в тексті, щоб побачити переклад.",
+      noReading: "Для цього уроку текст для читання скоро буде додано.",
+      modes: {
+        scramble: "🧩 Склади речення",
+        match: "🔗 Спід-матч",
+        listen: "🎧 Аудіювання",
+        dialogue: "💬 Міні-діалог",
+        nuance: "⚖️ Нюанси",
+        clinic: "🩺 Робота над помилками"
+      },
+      scrambleTitle: "Складіть речення у правильному порядку",
+      scrambleClear: "Скинути",
+      scrambleCheck: "Перевірити",
+      scrambleNext: "Наступне →",
+      scrambleOk: "✓ Чудово! Правильний порядок слів!",
+      scrambleBad: "✕ Майже! Правильний порядок:",
+      matchTitle: "Поєднайте слово та переклад",
+      matchDone: "🎉 Раунд пройдено!",
+      matchNext: "Наступні 5 слів →",
+      listenTitle: "Послухайте й оберіть правильне слово",
+      listenPlay: "🔊 Слухати слово",
+      dialogueTitle: "Заповніть пропуск у діалозі",
+      nuanceTitle: "Оберіть правильне слово за контекстом",
+      clinicTitle: "Повторення складних слів",
+      clinicEmpty: "🎉 Поки немає помилок! Слова з помилками з тестів і практики збиратимуться тут автоматично.",
+      clinicCleared: "✓ Слово засвоєно й прибрано зі списку помилок!",
+      clinicRemain: "Залишилося повторити:"
+    },
+    en: {
+      listenAll: "🔊 Listen to Passage",
+      showTrans: "🌐 Show Translation",
+      hideTrans: "🌐 Hide Translation",
+      hlHint: "💡 Tap any highlighted word in the passage to see its meaning.",
+      noReading: "Mini reading for this lesson is coming soon.",
+      modes: {
+        scramble: "🧩 Sentence Scramble",
+        match: "🔗 Speed Match",
+        listen: "🎧 Listening",
+        dialogue: "💬 Mini Dialogue",
+        nuance: "⚖️ Nuance Quiz",
+        clinic: "🩺 Weak Words"
+      },
+      scrambleTitle: "Build the Korean sentence in order",
+      scrambleClear: "Reset",
+      scrambleCheck: "Check",
+      scrambleNext: "Next →",
+      scrambleOk: "✓ Great! Exact word order!",
+      scrambleBad: "✕ Almost! Correct sentence:",
+      matchTitle: "Match each Korean word with its meaning",
+      matchDone: "🎉 Round Clear!",
+      matchNext: "Next 5 Words →",
+      listenTitle: "Listen and choose the matching word",
+      listenPlay: "🔊 Play Audio",
+      dialogueTitle: "Complete the mini dialogue",
+      nuanceTitle: "Choose the right word for the context",
+      clinicTitle: "Weak-Word Review Clinic",
+      clinicEmpty: "🎉 No weak words yet! Any word you miss in quizzes or practice will appear here automatically.",
+      clinicCleared: "✓ Cleared from your weak-word list!",
+      clinicRemain: "Words left to review:"
+    },
+    ko: {
+      listenAll: "🔊 지문 전체 듣기",
+      showTrans: "🌐 번역 보기",
+      hideTrans: "🌐 번역 숨기기",
+      hlHint: "💡 지문 속 색칠된 단어를 클릭하면 뜻과 발음을 바로 확인할 수 있어요.",
+      noReading: "이 과의 미니 읽기 지문은 준비 중입니다.",
+      modes: {
+        scramble: "🧩 문장 조립",
+        match: "🔗 스피드 매칭",
+        listen: "🎧 듣기 훈련",
+        dialogue: "💬 미니 대화",
+        nuance: "⚖️ 뉘앙스 비교",
+        clinic: "🩺 오답 클리닉"
+      },
+      scrambleTitle: "어절을 눌러 올바른 한국어 문장을 완성하세요",
+      scrambleClear: "초기화",
+      scrambleCheck: "정답 확인",
+      scrambleNext: "다음 문장 →",
+      scrambleOk: "✓ 완벽해요! 어순이 정확합니다!",
+      scrambleBad: "✕ 아쉬워요! 정답 문장:",
+      matchTitle: "왼쪽 한국어와 오른쪽 뜻을 빠르게 연결하세요",
+      matchDone: "🎉 라운드 완료!",
+      matchNext: "다음 5단어 →",
+      listenTitle: "원어민 음성을 듣고 알맞은 단어를 고르세요",
+      listenPlay: "🔊 다시 듣기",
+      dialogueTitle: "대화문의 빈칸에 알맞은 표현을 고르세요",
+      nuanceTitle: "문맥에 더 알맞은 표현을 고르세요",
+      clinicTitle: "틀린 단어 집중 복습 클리닉",
+      clinicEmpty: "🎉 아직 틀린 단어가 없어요! 퀴즈나 연습에서 틀린 단어가 자동으로 여기에 모입니다.",
+      clinicCleared: "✓ 완벽히 익혀서 오답 목록에서 제거되었어요!",
+      clinicRemain: "복습할 오답:"
+    }
+  };
+
+  function pt() { return PRACTICE_UI[state.lang] || PRACTICE_UI.ru; }
+  function currentReadingData() {
+    const lesson = currentLesson();
+    if (!lesson || !window.COURSE_READINGS || !window.COURSE_READINGS[state.courseId]) return null;
+    return window.COURSE_READINGS[state.courseId][lesson.id] || null;
+  }
+
+  function recordWrongWord(wordId) {
+    if (!wordId) return;
+    state.wrongIds.add(wordId);
+    saveStore();
+  }
+  function clearWrongWord(wordId) {
+    if (!wordId) return;
+    state.wrongIds.delete(wordId);
+    saveStore();
+  }
+
+  function renderReading(container) {
+    const pui = pt();
+    const rd = currentReadingData();
+    const lesson = currentLesson();
+    if (!rd) {
+      container.innerHTML = `<div class="reading-card"><p style="color:var(--text-muted);text-align:center">${pui.noReading}</p></div>`;
+      return;
+    }
+
+    const l = state.lang;
+    const lessonWords = lesson ? lesson.words : [];
+    const findWordByBase = (base) => {
+      const clean = (base || "").trim();
+      return lessonWords.find(w => w.word === clean || w.word.startsWith(clean)) || allWords().find(w => w.word === clean);
+    };
+
+    const passageHtml = escapeHtml(rd.passage).replace(/\[\[([^|\]]+)\|([^\]]+)\]\]/g, (_, surf, base) => {
+      return `<span class="reading-hl" data-base="${escapeHtml(base)}" data-surf="${escapeHtml(surf)}">${surf}</span>`;
+    });
+
+    const popHtml = state.readingPop ? (() => {
+      const w = findWordByBase(state.readingPop.base);
+      const meaning = w ? getMeaning(w) : state.readingPop.base;
+      const pos = w ? `<span class="pos-badge" style="margin-left:6px">${escapeHtml(w.pos)}</span>` : "";
+      const audioBtn = w ? `<button class="icon-btn" id="readPopAudio">🔊</button>` : "";
+      return `
+        <div class="reading-pop">
+          <div>
+            <strong style="font-family:var(--font-ko);font-size:16px">${escapeHtml(state.readingPop.base)}</strong>${pos}
+            <span style="margin-left:8px;font-weight:700;color:var(--primary-hover)">${escapeHtml(meaning)}</span>
+          </div>
+          <div style="display:flex;gap:6px;align-items:center">
+            ${audioBtn}
+            <button class="icon-btn" id="readPopClose">✕</button>
+          </div>
+        </div>
+      `;
+    })() : "";
+
+    const questionsHtml = (rd.questions || []).map((q, qi) => {
+      const chosen = state.readingAnswers[qi];
+      const answered = chosen !== undefined;
+      return `
+        <div class="reading-q">
+          <div class="reading-q-prompt">Q${qi + 1}. ${escapeHtml(q.prompt[l] || q.prompt.ru)}</div>
+          ${q.sentence ? `<div class="reading-q-sent">${escapeHtml(q.sentence)}</div>` : ""}
+          <div class="reading-opts">
+            ${q.options.map((opt, oi) => {
+              const label = typeof opt === "string" ? opt : (opt.ko + (l !== "ko" && opt[l] ? `<div style="font-size:12px;color:var(--text-muted);margin-top:2px;font-weight:500">${escapeHtml(opt[l])}</div>` : ""));
+              let cls = "reading-opt";
+              if (answered) {
+                if (oi === q.answer) cls += " correct";
+                else if (oi === chosen) cls += " wrong";
+              }
+              return `<button class="${cls}" data-qi="${qi}" data-oi="${oi}" ${answered ? "disabled" : ""}>${typeof opt === "string" ? escapeHtml(label) : label}</button>`;
+            }).join("")}
+          </div>
+          ${answered && q.explain ? `<div class="reading-explain">💡 ${escapeHtml(q.explain[l] || q.explain.ru)}</div>` : ""}
+        </div>
+      `;
+    }).join("");
+
+    container.innerHTML = `
+      <div class="reading-card">
+        <div class="reading-head">
+          <div class="reading-title">📖 ${escapeHtml(rd.title.ko)}${l !== "ko" && rd.title[l] ? ` <span style="font-size:14px;color:var(--text-muted);font-weight:700">· ${escapeHtml(rd.title[l])}</span>` : ""}</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-primary" id="readListenBtn">${pui.listenAll}</button>
+            <button class="btn" id="readTransBtn">${state.readingShowTrans ? pui.hideTrans : pui.showTrans}</button>
+          </div>
+        </div>
+        <div style="font-size:12.5px;color:var(--text-light);margin-bottom:10px">${pui.hlHint}</div>
+        <div class="reading-passage">${passageHtml}</div>
+        ${popHtml}
+        ${state.readingShowTrans && rd.trans ? `<div class="reading-trans">${escapeHtml(rd.trans[l] || rd.trans.ru || rd.plain)}</div>` : ""}
+        ${questionsHtml}
+      </div>
+    `;
+
+    document.getElementById("readListenBtn").addEventListener("click", () => {
+      playAudio(`r_${state.courseId}_${lesson.id}`, rd.plain);
+    });
+    document.getElementById("readTransBtn").addEventListener("click", () => {
+      state.readingShowTrans = !state.readingShowTrans;
+      renderReading(container);
+    });
+    container.querySelectorAll(".reading-hl").forEach(el => {
+      el.addEventListener("click", () => {
+        state.readingPop = { base: el.dataset.base, surf: el.dataset.surf };
+        const w = findWordByBase(el.dataset.base);
+        if (w) playAudio(`${w.id}_w`, w.word);
+        renderReading(container);
+      });
+    });
+    const popClose = document.getElementById("readPopClose");
+    if (popClose) popClose.addEventListener("click", () => { state.readingPop = null; renderReading(container); });
+    const popAudio = document.getElementById("readPopAudio");
+    if (popAudio && state.readingPop) {
+      popAudio.addEventListener("click", () => {
+        const w = findWordByBase(state.readingPop.base);
+        if (w) playAudio(`${w.id}_w`, w.word);
+      });
+    }
+    container.querySelectorAll(".reading-opt").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const qi = Number(btn.dataset.qi);
+        const oi = Number(btn.dataset.oi);
+        state.readingAnswers[qi] = oi;
+        renderReading(container);
+      });
+    });
+  }
+
+  // ==================== PRACTICE HUB TAB (6 ACTIVITIES) ====================
+  function renderPractice(container) {
+    const pui = pt();
+    const rd = currentReadingData();
+    const words = activeWords();
+    const courseWordIds = new Set(allWords().map(w => w.id));
+    const clinicCount = Array.from(state.wrongIds).filter(id => courseWordIds.has(id)).length;
+
+    const availableModes = [
+      { id: "scramble", label: pui.modes.scramble },
+      { id: "match", label: pui.modes.match },
+      { id: "listen", label: pui.modes.listen },
+      ...(rd && rd.dialogue ? [{ id: "dialogue", label: pui.modes.dialogue }] : []),
+      ...(rd && rd.nuance && rd.nuance.length ? [{ id: "nuance", label: pui.modes.nuance }] : []),
+      { id: "clinic", label: `${pui.modes.clinic}${clinicCount ? ` (${clinicCount})` : ""}` }
+    ];
+    if (!availableModes.some(m => m.id === state.practiceMode)) state.practiceMode = "scramble";
+
+    container.innerHTML = `
+      <div class="practice-pills">
+        ${availableModes.map(m => `
+          <button class="practice-pill ${state.practiceMode === m.id ? "active" : ""}" data-pm="${m.id}">${m.label}</button>
+        `).join("")}
+      </div>
+      <div id="practiceStage"></div>
+    `;
+    container.querySelectorAll(".practice-pill").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.practiceMode = btn.dataset.pm;
+        state.scramblePicked = [];
+        state.scrambleChecked = null;
+        state.listenAnswered = false;
+        state.clinicAnswered = false;
+        renderPractice(container);
+      });
+    });
+
+    const stage = document.getElementById("practiceStage");
+    if (state.practiceMode === "scramble") renderScramble(stage, words);
+    else if (state.practiceMode === "match") renderSpeedMatch(stage, words);
+    else if (state.practiceMode === "listen") renderListeningDrill(stage, words);
+    else if (state.practiceMode === "dialogue") renderMiniDialogue(stage, rd);
+    else if (state.practiceMode === "nuance") renderNuanceDrill(stage, rd);
+    else renderWrongClinic(stage);
+  }
+
+  function renderScramble(stage, words) {
+    const pui = pt();
+    const pool = words.filter(w => w.ex && w.ex.trim().split(/\s+/).length >= 3);
+    if (!pool.length) {
+      stage.innerHTML = `<div class="practice-card"><p style="text-align:center;color:var(--text-muted)">${t().emptyWords}</p></div>`;
+      return;
+    }
+    const w = pool[state.scrambleIdx % pool.length];
+    const tokens = w.ex.trim().split(/\s+/);
+    if (!state._scrambleKey || state._scrambleKey !== `${w.id}_${state.scrambleIdx}`) {
+      state._scrambleKey = `${w.id}_${state.scrambleIdx}`;
+      state._scrambleOrder = shuffle(tokens.map((tok, i) => ({ tok, i })));
+      state.scramblePicked = [];
+      state.scrambleChecked = null;
+    }
+    const usedSet = new Set(state.scramblePicked);
+    const ansClass = state.scrambleChecked === true ? "ok" : state.scrambleChecked === false ? "bad" : "";
+
+    stage.innerHTML = `
+      <div class="practice-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:12.5px;font-weight:800;color:var(--text-muted)">
+          <span>${pui.scrambleTitle}</span>
+          <span>${(state.scrambleIdx % pool.length) + 1} / ${pool.length}</span>
+        </div>
+        <div style="font-size:15px;font-weight:700;color:var(--primary-hover);margin-bottom:6px">
+          ${escapeHtml(getExTrans(w) || getMeaning(w))}
+        </div>
+        <div class="scramble-answer ${ansClass}" id="scrambleAns">
+          ${state.scramblePicked.length ? state.scramblePicked.map((origIdx, pos) => {
+            const item = state._scrambleOrder[origIdx];
+            return `<button class="scramble-tile picked" data-pos="${pos}">${escapeHtml(item.tok)}</button>`;
+          }).join("") : `<span style="font-size:13px;color:var(--text-light)">...</span>`}
+        </div>
+        <div class="scramble-bank">
+          ${state._scrambleOrder.map((item, idx) => `
+            <button class="scramble-tile ${usedSet.has(idx) ? "used" : ""}" data-bank="${idx}">${escapeHtml(item.tok)}</button>
+          `).join("")}
+        </div>
+        ${state.scrambleChecked !== null ? `
+          <div style="margin-bottom:12px;font-weight:800;color:${state.scrambleChecked ? "var(--success)" : "var(--danger)"}">
+            ${state.scrambleChecked ? pui.scrambleOk : `${pui.scrambleBad} ${escapeHtml(w.ex)}`}
+          </div>
+        ` : ""}
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn" id="scClearBtn">${pui.scrambleClear}</button>
+          <button class="btn btn-primary" id="scCheckBtn" ${state.scramblePicked.length < tokens.length ? "disabled" : ""}>${pui.scrambleCheck}</button>
+          <button class="btn" id="scListenBtn">🔊</button>
+          <button class="btn btn-primary" id="scNextBtn" style="margin-left:auto">${pui.scrambleNext}</button>
+        </div>
+      </div>
+    `;
+
+    stage.querySelectorAll("[data-bank]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (state.scrambleChecked !== null) return;
+        state.scramblePicked.push(Number(btn.dataset.bank));
+        renderScramble(stage, words);
+      });
+    });
+    stage.querySelectorAll("[data-pos]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (state.scrambleChecked !== null) return;
+        state.scramblePicked.splice(Number(btn.dataset.pos), 1);
+        renderScramble(stage, words);
+      });
+    });
+    document.getElementById("scClearBtn").addEventListener("click", () => {
+      state.scramblePicked = [];
+      state.scrambleChecked = null;
+      renderScramble(stage, words);
+    });
+    document.getElementById("scCheckBtn").addEventListener("click", () => {
+      const built = state.scramblePicked.map(idx => state._scrambleOrder[idx].tok).join(" ");
+      state.scrambleChecked = built === tokens.join(" ");
+      if (!state.scrambleChecked) recordWrongWord(w.id);
+      playAudio(`${w.id}_ex`, w.ex);
+      renderScramble(stage, words);
+    });
+    document.getElementById("scListenBtn").addEventListener("click", () => playAudio(`${w.id}_ex`, w.ex));
+    document.getElementById("scNextBtn").addEventListener("click", () => {
+      state.scrambleIdx = (state.scrambleIdx + 1) % pool.length;
+      state._scrambleKey = null;
+      renderScramble(stage, words);
+    });
+  }
+
+  function renderSpeedMatch(stage, words) {
+    const pui = pt();
+    if (words.length < 3) {
+      stage.innerHTML = `<div class="practice-card"><p style="text-align:center;color:var(--text-muted)">${t().emptyWords}</p></div>`;
+      return;
+    }
+    const roundKey = `${state.courseId}_${currentLessonId()}_${state.matchRound}`;
+    if (state._matchKey !== roundKey) {
+      state._matchKey = roundKey;
+      const picked = shuffle(words).slice(0, Math.min(5, words.length));
+      state._matchLeft = picked;
+      state._matchRight = shuffle(picked);
+      state._matchDone = new Set();
+      state._matchSelL = null;
+      state._matchErr = null;
+    }
+    const allDone = state._matchDone.size === state._matchLeft.length;
+
+    stage.innerHTML = `
+      <div class="practice-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:800;color:var(--text-muted)">
+          <span>${pui.matchTitle}</span>
+          <span>${state._matchDone.size} / ${state._matchLeft.length}</span>
+        </div>
+        <div class="match-cols">
+          <div class="match-col">
+            ${state._matchLeft.map(w => {
+              const isDone = state._matchDone.has(w.id);
+              const isSel = state._matchSelL === w.id;
+              return `<button class="match-btn ${isDone ? "done" : isSel ? "sel" : ""}" data-ml="${w.id}" ${isDone ? "disabled" : ""} style="font-family:var(--font-ko);font-size:16px">${escapeHtml(w.word)}</button>`;
+            }).join("")}
+          </div>
+          <div class="match-col">
+            ${state._matchRight.map(w => {
+              const isDone = state._matchDone.has(w.id);
+              const isErr = state._matchErr === w.id;
+              return `<button class="match-btn ${isDone ? "done" : isErr ? "err" : ""}" data-mr="${w.id}" ${isDone ? "disabled" : ""}>${escapeHtml(getMeaning(w))}</button>`;
+            }).join("")}
+          </div>
+        </div>
+        ${allDone ? `
+          <div style="text-align:center;margin-top:12px">
+            <div style="font-weight:900;color:var(--success);margin-bottom:10px">${pui.matchDone}</div>
+            <button class="btn btn-primary" id="matchNextBtn">${pui.matchNext}</button>
+          </div>
+        ` : ""}
+      </div>
+    `;
+
+    stage.querySelectorAll("[data-ml]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state._matchSelL = btn.dataset.ml;
+        state._matchErr = null;
+        const w = state._matchLeft.find(x => x.id === state._matchSelL);
+        if (w) playAudio(`${w.id}_w`, w.word);
+        renderSpeedMatch(stage, words);
+      });
+    });
+    stage.querySelectorAll("[data-mr]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (!state._matchSelL) return;
+        const rid = btn.dataset.mr;
+        if (rid === state._matchSelL) {
+          state._matchDone.add(rid);
+          state._matchSelL = null;
+          state._matchErr = null;
+          renderSpeedMatch(stage, words);
+        } else {
+          recordWrongWord(state._matchSelL);
+          state._matchErr = rid;
+          renderSpeedMatch(stage, words);
+          setTimeout(() => { state._matchErr = null; renderSpeedMatch(stage, words); }, 450);
+        }
+      });
+    });
+    const nextBtn = document.getElementById("matchNextBtn");
+    if (nextBtn) nextBtn.addEventListener("click", () => { state.matchRound++; renderSpeedMatch(stage, words); });
+  }
+
+  function renderListeningDrill(stage, words) {
+    const pui = pt();
+    if (words.length < 4) {
+      stage.innerHTML = `<div class="practice-card"><p style="text-align:center;color:var(--text-muted)">${t().emptyWords}</p></div>`;
+      return;
+    }
+    if (!state.listenDeck.length) {
+      state.listenDeck = shuffle(words);
+      state.listenIdx = 0;
+      state.listenAnswered = false;
+    }
+    const w = state.listenDeck[state.listenIdx % state.listenDeck.length];
+    const key = `${w.id}_${state.listenIdx}`;
+    if (state._listenKey !== key) {
+      state._listenKey = key;
+      const distractors = shuffle(words.filter(x => x.id !== w.id)).slice(0, 3);
+      state._listenOpts = shuffle([w, ...distractors]);
+      state.listenAnswered = false;
+      state._listenChosen = null;
+      playAudio(`${w.id}_w`, w.word);
+    }
+
+    stage.innerHTML = `
+      <div class="practice-card" style="text-align:center">
+        <div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:800;color:var(--text-muted);margin-bottom:14px">
+          <span>${pui.listenTitle}</span>
+          <span>${(state.listenIdx % state.listenDeck.length) + 1} / ${state.listenDeck.length}</span>
+        </div>
+        <button class="btn btn-primary" id="listenReplayBtn" style="padding:13px 26px;font-size:15px;margin-bottom:18px">${pui.listenPlay}</button>
+        <div class="reading-opts">
+          ${state._listenOpts.map(opt => {
+            let cls = "reading-opt";
+            if (state.listenAnswered) {
+              if (opt.id === w.id) cls += " correct";
+              else if (opt.id === state._listenChosen) cls += " wrong";
+            }
+            return `
+              <button class="${cls}" data-lo="${opt.id}" ${state.listenAnswered ? "disabled" : ""}>
+                <div style="font-size:17px;font-weight:800">${escapeHtml(opt.word)}</div>
+                <div style="font-size:12.5px;color:var(--text-muted);margin-top:2px">${escapeHtml(getMeaning(opt))}</div>
+              </button>
+            `;
+          }).join("")}
+        </div>
+        ${state.listenAnswered ? `<div style="margin-top:14px"><button class="btn btn-primary" id="listenNextBtn">${pui.scrambleNext}</button></div>` : ""}
+      </div>
+    `;
+
+    document.getElementById("listenReplayBtn").addEventListener("click", () => playAudio(`${w.id}_w`, w.word));
+    stage.querySelectorAll("[data-lo]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (state.listenAnswered) return;
+        state.listenAnswered = true;
+        state._listenChosen = btn.dataset.lo;
+        if (state._listenChosen !== w.id) recordWrongWord(w.id);
+        renderListeningDrill(stage, words);
+      });
+    });
+    const nextBtn = document.getElementById("listenNextBtn");
+    if (nextBtn) nextBtn.addEventListener("click", () => {
+      state.listenIdx = (state.listenIdx + 1) % state.listenDeck.length;
+      state._listenKey = null;
+      renderListeningDrill(stage, words);
+    });
+  }
+
+  function renderMiniDialogue(stage, rd) {
+    const pui = pt();
+    const l = state.lang;
+    const dlg = rd && rd.dialogue;
+    if (!dlg) return;
+    const answered = state.dialogueAns !== null;
+    stage.innerHTML = `
+      <div class="practice-card">
+        <div style="font-size:14px;font-weight:800;color:var(--primary-hover);margin-bottom:6px">${pui.dialogueTitle}</div>
+        <div class="dialogue-box">
+          <div class="dialogue-line a">
+            <strong>A:</strong> ${escapeHtml(dlg.a.ko)}
+            ${l !== "ko" && dlg.a[l] ? `<div style="font-size:12.5px;color:var(--text-muted);margin-top:3px">${escapeHtml(dlg.a[l])}</div>` : ""}
+          </div>
+          <div class="dialogue-line b">
+            <strong>B:</strong> ${escapeHtml(answered ? dlg.bFull.ko : dlg.bTemplate)}
+            ${answered && l !== "ko" && dlg.bFull[l] ? `<div style="font-size:12.5px;color:var(--text-muted);margin-top:3px;font-weight:500">${escapeHtml(dlg.bFull[l])}</div>` : ""}
+          </div>
+        </div>
+        <div class="reading-opts">
+          ${dlg.options.map((opt, idx) => {
+            let cls = "reading-opt";
+            if (answered) {
+              if (idx === dlg.answer) cls += " correct";
+              else if (idx === state.dialogueAns) cls += " wrong";
+            }
+            return `<button class="${cls}" data-di="${idx}" ${answered ? "disabled" : ""}>${escapeHtml(opt)}</button>`;
+          }).join("")}
+        </div>
+      </div>
+    `;
+    stage.querySelectorAll("[data-di]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.dialogueAns = Number(btn.dataset.di);
+        renderMiniDialogue(stage, rd);
+      });
+    });
+  }
+
+  function renderNuanceDrill(stage, rd) {
+    const pui = pt();
+    const l = state.lang;
+    const items = (rd && rd.nuance) || [];
+    stage.innerHTML = `
+      <div class="practice-card">
+        <div style="font-size:14px;font-weight:800;color:var(--primary-hover);margin-bottom:12px">${pui.nuanceTitle}</div>
+        ${items.map((it, idx) => {
+          const chosen = state.nuanceAns[idx];
+          const answered = chosen !== undefined;
+          return `
+            <div class="reading-q" style="${idx === 0 ? "border-top:none;padding-top:0;margin-top:0" : ""}">
+              <div style="display:inline-block;background:var(--primary-soft);color:var(--primary-hover);font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px;margin-bottom:8px">${escapeHtml(it.pair)}</div>
+              <div class="reading-q-sent">${escapeHtml(it.sentence)}</div>
+              <div class="reading-opts">
+                ${it.options.map((opt, oi) => {
+                  let cls = "reading-opt";
+                  if (answered) {
+                    if (oi === it.answer) cls += " correct";
+                    else if (oi === chosen) cls += " wrong";
+                  }
+                  return `<button class="${cls}" data-ni="${idx}" data-no="${oi}" ${answered ? "disabled" : ""}>${escapeHtml(opt)}</button>`;
+                }).join("")}
+              </div>
+              ${answered && it.explain ? `<div class="reading-explain">💡 ${escapeHtml(it.explain[l] || it.explain.ru)}</div>` : ""}
+            </div>
+          `;
+        }).join("")}
+      </div>
+    `;
+    stage.querySelectorAll("[data-ni]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.nuanceAns[Number(btn.dataset.ni)] = Number(btn.dataset.no);
+        renderNuanceDrill(stage, rd);
+      });
+    });
+  }
+
+  function renderWrongClinic(stage) {
+    const pui = pt();
+    const courseWords = allWords();
+    const weakList = courseWords.filter(w => state.wrongIds.has(w.id));
+    if (!weakList.length) {
+      stage.innerHTML = `<div class="practice-card" style="text-align:center;padding:36px 24px"><div style="font-size:16px;font-weight:800;color:var(--success)">${pui.clinicEmpty}</div></div>`;
+      return;
+    }
+    const w = weakList[state.clinicIdx % weakList.length];
+    const key = `${w.id}_${weakList.length}_${state.clinicIdx}`;
+    if (state._clinicKey !== key) {
+      state._clinicKey = key;
+      const distractors = shuffle(courseWords.filter(x => x.id !== w.id)).slice(0, 3);
+      state._clinicOpts = shuffle([w, ...distractors]);
+      state.clinicAnswered = false;
+      state._clinicChosen = null;
+    }
+
+    stage.innerHTML = `
+      <div class="practice-card" style="text-align:center">
+        <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:800;color:var(--text-muted);margin-bottom:14px">
+          <span>${pui.clinicTitle}</span>
+          <span>${pui.clinicRemain} ${weakList.length}</span>
+        </div>
+        <div style="font-family:var(--font-ko);font-size:30px;font-weight:900;margin-bottom:8px">${escapeHtml(w.word)}</div>
+        <button class="btn" id="clinicAudioBtn" style="margin-bottom:16px">🔊</button>
+        <div class="reading-opts">
+          ${state._clinicOpts.map(opt => {
+            let cls = "reading-opt";
+            if (state.clinicAnswered) {
+              if (opt.id === w.id) cls += " correct";
+              else if (opt.id === state._clinicChosen) cls += " wrong";
+            }
+            return `<button class="${cls}" data-co="${opt.id}" ${state.clinicAnswered ? "disabled" : ""}>${escapeHtml(getMeaning(opt))}</button>`;
+          }).join("")}
+        </div>
+        ${state.clinicAnswered ? `
+          <div style="margin-top:14px;font-weight:800;color:${state._clinicChosen === w.id ? "var(--success)" : "var(--danger)"}">
+            ${state._clinicChosen === w.id ? pui.clinicCleared : escapeHtml(getMeaning(w))}
+          </div>
+          <div style="margin-top:10px"><button class="btn btn-primary" id="clinicNextBtn">${pui.scrambleNext}</button></div>
+        ` : ""}
+      </div>
+    `;
+    document.getElementById("clinicAudioBtn").addEventListener("click", () => playAudio(`${w.id}_w`, w.word));
+    stage.querySelectorAll("[data-co]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (state.clinicAnswered) return;
+        state.clinicAnswered = true;
+        state._clinicChosen = btn.dataset.co;
+        if (state._clinicChosen === w.id) {
+          state._clinicToClear = w.id;
+        }
+        renderWrongClinic(stage);
+      });
+    });
+    const nextBtn = document.getElementById("clinicNextBtn");
+    if (nextBtn) nextBtn.addEventListener("click", () => {
+      if (state._clinicToClear) {
+        clearWrongWord(state._clinicToClear);
+        state._clinicToClear = null;
+      } else {
+        state.clinicIdx++;
+      }
+      state._clinicKey = null;
+      renderPractice(document.getElementById("content"));
+    });
+  }
+
   function renderContent() {
     const container = document.getElementById("content");
     if (state.tab === "study") renderStudy(container);
     else if (state.tab === "flashcard") renderFlashcard(container);
     else if (state.tab === "quiz") renderQuiz(container);
+    else if (state.tab === "reading") renderReading(container);
+    else if (state.tab === "practice") renderPractice(container);
     else if (state.tab === "writing") renderWriting(container);
   }
 

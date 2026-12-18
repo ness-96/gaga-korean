@@ -1134,6 +1134,228 @@
     .back-hub-btn:hover { background: var(--primary-soft); color: var(--primary); border-color: rgba(37, 99, 235, 0.3); }
     .hidden { display: none !important; }
 
+    /* Mini Reading & Practice Hub */
+    .reading-card, .practice-card {
+      max-width: 780px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px 26px;
+      box-shadow: var(--shadow);
+    }
+    .reading-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .reading-title {
+      font-family: var(--font-ko);
+      font-size: 20px;
+      font-weight: 900;
+    }
+    .reading-passage {
+      font-family: var(--font-ko);
+      font-size: 16.5px;
+      line-height: 2.1;
+      color: var(--text);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin-bottom: 14px;
+    }
+    .reading-hl {
+      background: var(--primary-soft);
+      color: var(--primary-hover);
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 7px;
+      border-bottom: 2px solid var(--primary);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .reading-hl:hover { background: var(--primary); color: #fff; }
+    .reading-pop {
+      margin: -4px 0 14px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: var(--primary-soft);
+      border: 1.5px solid var(--primary);
+      font-size: 13.5px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .reading-trans {
+      background: var(--surface-soft);
+      border-left: 4px solid var(--primary);
+      border-radius: 10px;
+      padding: 13px 16px;
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.7;
+      margin-bottom: 18px;
+    }
+    .reading-q {
+      border-top: 1.5px solid var(--border);
+      padding-top: 18px;
+      margin-top: 18px;
+    }
+    .reading-q-prompt {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--primary-hover);
+      margin-bottom: 8px;
+    }
+    .reading-q-sent {
+      font-family: var(--font-ko);
+      font-size: 15.5px;
+      font-weight: 700;
+      background: var(--surface-soft);
+      padding: 12px 14px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+    }
+    .reading-opts {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+    }
+    .reading-opt {
+      text-align: left;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-family: var(--font-ko);
+    }
+    .reading-opt:hover:not(:disabled) { border-color: var(--primary); background: var(--primary-soft); }
+    .reading-opt.correct { border-color: var(--success); background: var(--success-soft); color: var(--success); font-weight: 800; }
+    .reading-opt.wrong { border-color: var(--danger); background: var(--danger-soft); color: var(--danger); }
+    .reading-explain {
+      margin-top: 10px;
+      padding: 10px 13px;
+      border-radius: 10px;
+      background: var(--surface-soft);
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .practice-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 18px;
+    }
+    .practice-pill {
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-family: var(--font-ko);
+    }
+    .practice-pill:hover { border-color: var(--primary); color: var(--text); }
+    .practice-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .scramble-answer {
+      min-height: 58px;
+      border: 2px dashed var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      background: var(--surface-soft);
+      margin: 14px 0;
+    }
+    .scramble-answer.ok { border-color: var(--success); background: var(--success-soft); }
+    .scramble-answer.bad { border-color: var(--danger); background: var(--danger-soft); }
+    .scramble-bank {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 12px 0 18px;
+    }
+    .scramble-tile {
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-family: var(--font-ko);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s;
+      box-shadow: var(--shadow);
+    }
+    .scramble-tile:hover:not(:disabled) { border-color: var(--primary); transform: translateY(-1px); }
+    .scramble-tile.used { opacity: 0.3; pointer-events: none; }
+    .scramble-tile.picked { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .match-cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 16px 0;
+    }
+    .match-col { display: flex; flex-direction: column; gap: 9px; }
+    .match-btn {
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 13px 12px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s;
+      min-height: 50px;
+    }
+    .match-btn:hover:not(:disabled) { border-color: var(--primary); background: var(--primary-soft); }
+    .match-btn.sel { border-color: var(--primary); background: var(--primary); color: #fff; }
+    .match-btn.done { border-color: var(--success); background: var(--success-soft); color: var(--success); opacity: 0.55; cursor: default; }
+    .match-btn.err { border-color: var(--danger); background: var(--danger-soft); color: var(--danger); }
+
+    .dialogue-box {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 14px 0 16px;
+    }
+    .dialogue-line {
+      padding: 13px 16px;
+      border-radius: 14px;
+      font-family: var(--font-ko);
+      font-size: 15.5px;
+      line-height: 1.65;
+    }
+    .dialogue-line.a { background: var(--surface-soft); border: 1px solid var(--border); align-self: flex-start; max-width: 90%; }
+    .dialogue-line.b { background: var(--primary-soft); border: 1.5px solid var(--primary); align-self: flex-end; max-width: 90%; font-weight: 700; }
+
+    @media (max-width: 720px) {
+      .reading-opts, .match-cols { grid-template-columns: 1fr; }
+    }
+
     @media (max-width: 720px) {
       .course-grid { grid-template-columns: 1fr; }
     }
@@ -1227,6 +1449,8 @@
           <button class="tab-btn active" data-tab="study" id="tabStudy">단어장</button>
           <button class="tab-btn" data-tab="flashcard" id="tabFlashcard">플래시카드</button>
           <button class="tab-btn" data-tab="quiz" id="tabQuiz">퀴즈</button>
+          <button class="tab-btn" data-tab="reading" id="tabReading">📖 미니 읽기</button>
+          <button class="tab-btn" data-tab="practice" id="tabPractice">🎮 심화 연습</button>
           <button class="tab-btn" data-tab="writing" id="tabWriting">문장 쓰기</button>
         </nav>
       </header>
@@ -1248,6 +1472,8 @@
   <script src="data-img-i1.js?v=1"></script>
   <script src="data-img-b1.js?v=1"></script>
   <script src="data-img-b2.js?v=1"></script>
-  <script src="app.js?v=9"></script>
+  <script src="data-reading-i1.js?v=1"></script>
+  <script src="data-reading-b2.js?v=1"></script>
+  <script src="app.js?v=10"></script>
 </body>
 </html>
