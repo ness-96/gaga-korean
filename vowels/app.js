@@ -502,7 +502,7 @@
       try { activeAudio.pause(); activeAudio.currentTime = 0; } catch (_) {}
     }
     const dir = state.gender === "male" ? "m" : "f";
-    const a = new Audio(`audio/${dir}/${key}.mp3?v=13`);
+    const a = new Audio(`audio/${dir}/${key}.mp3?v=14`);
     activeAudio = a;
     a.play().catch(() => {});
   }
