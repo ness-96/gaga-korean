@@ -1410,7 +1410,7 @@
       listenAll: "🔊 Слушать весь текст",
       showTrans: "🌐 Показать перевод",
       hideTrans: "🌐 Скрыть перевод",
-      hlHint: "💡 Нажмите на выделенное слово в тексте, чтобы увидеть перевод.",
+      hlHint: "💡 Нажмите на любое слово в тексте, чтобы увидеть его значение рядом с курсором.",
       noReading: "Для этого урока текст для чтения скоро будет добавлен.",
       modes: {
         scramble: "🧩 Собери предложение",
@@ -1442,7 +1442,7 @@
       listenAll: "🔊 Слухати весь текст",
       showTrans: "🌐 Показати переклад",
       hideTrans: "🌐 Сховати переклад",
-      hlHint: "💡 Натисніть на виділене слово в тексті, щоб побачити переклад.",
+      hlHint: "💡 Натисніть на будь-яке слово в тексті, щоб побачити його значення поруч із курсором.",
       noReading: "Для цього уроку текст для читання скоро буде додано.",
       modes: {
         scramble: "🧩 Склади речення",
@@ -1474,7 +1474,7 @@
       listenAll: "🔊 Listen to Passage",
       showTrans: "🌐 Show Translation",
       hideTrans: "🌐 Hide Translation",
-      hlHint: "💡 Tap any highlighted word in the passage to see its meaning.",
+      hlHint: "💡 Click any word in the passage to see its meaning beside your cursor.",
       noReading: "Mini reading for this lesson is coming soon.",
       modes: {
         scramble: "🧩 Sentence Scramble",
@@ -1506,7 +1506,7 @@
       listenAll: "🔊 지문 전체 듣기",
       showTrans: "🌐 번역 보기",
       hideTrans: "🌐 번역 숨기기",
-      hlHint: "💡 지문 속 색칠된 단어를 클릭하면 뜻과 발음을 바로 확인할 수 있어요.",
+      hlHint: "💡 본문 속 어떤 단어든 클릭하면 커서 옆에 뜻과 발음이 나타납니다.",
       noReading: "이 과의 미니 읽기 지문은 준비 중입니다.",
       modes: {
         scramble: "🧩 문장 조립",
@@ -1554,7 +1554,167 @@
     saveStore();
   }
 
+  let _allCoursesWordsCache = null;
+  function allCoursesWords() {
+    if (!_allCoursesWordsCache) {
+      _allCoursesWordsCache = Object.values(COURSE_DATA || {}).flatMap(ls => (ls || []).flatMap(l => l.words || []));
+    }
+    return _allCoursesWordsCache;
+  }
+
+  function hideWordPopover() {
+    const pop = document.getElementById("wordPopover");
+    if (pop) pop.classList.remove("show");
+    document.querySelectorAll(".reading-word.active-tok").forEach(el => el.classList.remove("active-tok"));
+  }
+
+  function lookupReadingToken(tok, baseHint) {
+    const lesson = currentLesson();
+    const lessonWords = lesson ? lesson.words : [];
+    const courseWords = allWords();
+    const globalWords = allCoursesWords();
+    const gloss = window.READING_GLOSSARY || {};
+
+    const matchWordInList = (list, query) => {
+      if (!query) return null;
+      const q = query.trim();
+      const exact = list.find(w => {
+        const ww = w.word.replace(/\([^)]*\)/g, "").split("/")[0].trim();
+        return w.word === q || ww === q;
+      });
+      if (exact) return exact;
+      return list.find(w => {
+        const ww = w.word.replace(/\([^)]*\)/g, "").split("/")[0].trim();
+        const stem = ww.endsWith("하다") ? ww.slice(0, -2) : ww.endsWith("다") ? ww.slice(0, -1) : ww;
+        return stem.length >= 2 && q.startsWith(stem);
+      }) || null;
+    };
+
+    // 1) If target word has explicit base hint (from [[surf|base]])
+    if (baseHint) {
+      const cleanBase = baseHint.trim();
+      const w = matchWordInList(lessonWords, cleanBase) || matchWordInList(courseWords, cleanBase) || matchWordInList(globalWords, cleanBase);
+      if (w) {
+        return { base: w.word, pos: w.pos, ko: w.ko, en: w.en, ru: w.ru, uk: w.uk, audioId: `${w.id}_w` };
+      }
+      if (gloss[cleanBase]) return gloss[cleanBase];
+    }
+
+    const raw = (tok || "").trim();
+    const stripped = raw.replace(/[.,!?"'()~·\-0-9]/g, "").trim();
+
+    // 2) Exact glossary lookup first (highest precision for conjugated/inflected tokens)
+    if (gloss[raw]) return gloss[raw];
+    if (stripped && gloss[stripped]) return gloss[stripped];
+
+    // 3) Fallback to course vocabulary (lesson -> current course -> all courses)
+    if (stripped) {
+      const w = matchWordInList(lessonWords, stripped) || matchWordInList(courseWords, stripped) || matchWordInList(globalWords, stripped);
+      if (w) {
+        return { base: w.word, pos: w.pos, ko: w.ko, en: w.en, ru: w.ru, uk: w.uk, audioId: `${w.id}_w` };
+      }
+    }
+    return null;
+  }
+
+  function showWordPopover(el, tok, baseHint, x, y) {
+    const entry = lookupReadingToken(tok, baseHint);
+    const pop = document.getElementById("wordPopover");
+    if (!pop || !entry) return;
+
+    document.querySelectorAll(".reading-word.active-tok").forEach(node => node.classList.remove("active-tok"));
+    el.classList.add("active-tok");
+
+    const curLang = state.lang;
+    const baseText = entry.base || tok;
+    const showSurf = tok && tok.replace(/[.,!?"'()]/g, "") !== baseText;
+    const posHtml = entry.pos ? `<span class="pos-badge">${escapeHtml(entry.pos)}</span>` : "";
+
+    const langRows = [
+      { key: "ru", tag: "RU", val: entry.ru },
+      { key: "uk", tag: "UK", val: entry.uk },
+      { key: "en", tag: "EN", val: entry.en }
+    ].filter(r => r.val);
+
+    // Put active language row first if ru/uk/en
+    langRows.sort((a, b) => (a.key === curLang ? -1 : b.key === curLang ? 1 : 0));
+
+    pop.innerHTML = `
+      <div class="popover-head">
+        <div class="popover-title-wrap">
+          <span class="popover-base">${escapeHtml(baseText)}</span>
+          ${posHtml}
+          ${showSurf ? `<span class="popover-tok">${escapeHtml(tok)}</span>` : ""}
+        </div>
+        <div class="popover-actions">
+          <button class="popover-mini-btn" id="popAudioBtn" title="Listen">🔊</button>
+          <button class="popover-mini-btn" id="popCloseBtn" title="Close">✕</button>
+        </div>
+      </div>
+      <div class="popover-meanings">
+        ${entry.ko ? `<div class="popover-meaning-ko">${escapeHtml(entry.ko)}</div>` : ""}
+        ${langRows.map(r => `
+          <div class="popover-row ${r.key === curLang ? "primary-lang" : ""}">
+            <span class="popover-lang-tag ${r.key}">${r.tag}</span>
+            <span>${escapeHtml(r.val)}</span>
+          </div>
+        `).join("")}
+      </div>
+    `;
+    pop.classList.add("show");
+
+    const rect = pop.getBoundingClientRect();
+    let left = x + 12;
+    let top = y + 12;
+    if (left + rect.width > window.innerWidth - 12) left = Math.max(12, x - rect.width - 12);
+    if (top + rect.height > window.innerHeight - 12) top = Math.max(12, y - rect.height - 12);
+    pop.style.left = `${left}px`;
+    pop.style.top = `${top}px`;
+
+    const audioBtn = document.getElementById("popAudioBtn");
+    if (audioBtn) {
+      audioBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        playAudio(entry.audioId || null, baseText);
+      });
+    }
+    const closeBtn = document.getElementById("popCloseBtn");
+    if (closeBtn) {
+      closeBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        hideWordPopover();
+      });
+    }
+  }
+
+  function tokenizeReadingPassage(rawPassage) {
+    const parts = [];
+    const re = /\[\[([^|\]]+)\|([^\]]+)\]\]/g;
+    let last = 0;
+    let m;
+    const wrapPlain = (text) => text.split(/(\s+)/).map(seg => {
+      if (!seg.trim()) return escapeHtml(seg);
+      if (!/[가-힣]/.test(seg)) return escapeHtml(seg);
+      const lead = (seg.match(/^[^가-힣0-9]+/) || [""])[0];
+      const trail = (seg.match(/[^가-힣0-9]+$/) || [""])[0];
+      const core = seg.slice(lead.length, seg.length - trail.length);
+      if (!core || !/[가-힣]/.test(core)) return escapeHtml(seg);
+      return `${escapeHtml(lead)}<span class="reading-word" data-tok="${escapeHtml(core)}">${escapeHtml(core)}</span>${escapeHtml(trail)}`;
+    }).join("");
+
+    while ((m = re.exec(rawPassage)) !== null) {
+      if (m.index > last) parts.push(wrapPlain(rawPassage.slice(last, m.index)));
+      const surf = m[1];
+      const base = m[2];
+      parts.push(`<span class="reading-hl reading-word" data-base="${escapeHtml(base)}" data-tok="${escapeHtml(surf)}">${escapeHtml(surf)}</span>`);
+      last = re.lastIndex;
+    }
+    if (last < rawPassage.length) parts.push(wrapPlain(rawPassage.slice(last)));
+    return parts.join("");
+  }
+
   function renderReading(container) {
+    hideWordPopover();
     const pui = pt();
     const rd = currentReadingData();
     const lesson = currentLesson();
@@ -1564,34 +1724,7 @@
     }
 
     const l = state.lang;
-    const lessonWords = lesson ? lesson.words : [];
-    const findWordByBase = (base) => {
-      const clean = (base || "").trim();
-      return lessonWords.find(w => w.word === clean || w.word.startsWith(clean)) || allWords().find(w => w.word === clean);
-    };
-
-    const passageHtml = escapeHtml(rd.passage).replace(/\[\[([^|\]]+)\|([^\]]+)\]\]/g, (_, surf, base) => {
-      return `<span class="reading-hl" data-base="${escapeHtml(base)}" data-surf="${escapeHtml(surf)}">${surf}</span>`;
-    });
-
-    const popHtml = state.readingPop ? (() => {
-      const w = findWordByBase(state.readingPop.base);
-      const meaning = w ? getMeaning(w) : state.readingPop.base;
-      const pos = w ? `<span class="pos-badge" style="margin-left:6px">${escapeHtml(w.pos)}</span>` : "";
-      const audioBtn = w ? `<button class="icon-btn" id="readPopAudio">🔊</button>` : "";
-      return `
-        <div class="reading-pop">
-          <div>
-            <strong style="font-family:var(--font-ko);font-size:16px">${escapeHtml(state.readingPop.base)}</strong>${pos}
-            <span style="margin-left:8px;font-weight:700;color:var(--primary-hover)">${escapeHtml(meaning)}</span>
-          </div>
-          <div style="display:flex;gap:6px;align-items:center">
-            ${audioBtn}
-            <button class="icon-btn" id="readPopClose">✕</button>
-          </div>
-        </div>
-      `;
-    })() : "";
+    const passageHtml = tokenizeReadingPassage(rd.passage);
 
     const questionsHtml = (rd.questions || []).map((q, qi) => {
       const chosen = state.readingAnswers[qi];
@@ -1627,7 +1760,6 @@
         </div>
         <div style="font-size:12.5px;color:var(--text-light);margin-bottom:10px">${pui.hlHint}</div>
         <div class="reading-passage">${passageHtml}</div>
-        ${popHtml}
         ${state.readingShowTrans && rd.trans ? `<div class="reading-trans">${escapeHtml(rd.trans[l] || rd.trans.ru || rd.plain)}</div>` : ""}
         ${questionsHtml}
       </div>
@@ -1637,28 +1769,19 @@
       playAudio(`r_${state.courseId}_${lesson.id}`, rd.plain);
     });
     document.getElementById("readTransBtn").addEventListener("click", () => {
+      hideWordPopover();
       state.readingShowTrans = !state.readingShowTrans;
       renderReading(container);
     });
-    container.querySelectorAll(".reading-hl").forEach(el => {
-      el.addEventListener("click", () => {
-        state.readingPop = { base: el.dataset.base, surf: el.dataset.surf };
-        const w = findWordByBase(el.dataset.base);
-        if (w) playAudio(`${w.id}_w`, w.word);
-        renderReading(container);
+    container.querySelectorAll(".reading-word").forEach(el => {
+      el.addEventListener("click", (e) => {
+        e.stopPropagation();
+        showWordPopover(el, el.dataset.tok, el.dataset.base || null, e.clientX, e.clientY);
       });
     });
-    const popClose = document.getElementById("readPopClose");
-    if (popClose) popClose.addEventListener("click", () => { state.readingPop = null; renderReading(container); });
-    const popAudio = document.getElementById("readPopAudio");
-    if (popAudio && state.readingPop) {
-      popAudio.addEventListener("click", () => {
-        const w = findWordByBase(state.readingPop.base);
-        if (w) playAudio(`${w.id}_w`, w.word);
-      });
-    }
     container.querySelectorAll(".reading-opt").forEach(btn => {
       btn.addEventListener("click", () => {
+        hideWordPopover();
         const qi = Number(btn.dataset.qi);
         const oi = Number(btn.dataset.oi);
         state.readingAnswers[qi] = oi;
@@ -2186,13 +2309,20 @@
     e.stopPropagation();
     document.getElementById("langMenu").classList.toggle("open");
   });
-  document.addEventListener("click", () => {
+  document.addEventListener("click", (e) => {
     document.getElementById("langMenu").classList.remove("open");
     document.getElementById("hubLangMenu").classList.remove("open");
+    const pop = document.getElementById("wordPopover");
+    if (pop && pop.classList.contains("show")) {
+      if (!e.target.closest("#wordPopover") && !e.target.closest(".reading-word")) {
+        hideWordPopover();
+      }
+    }
   });
 
   document.querySelectorAll(".tab-btn").forEach(btn => {
     btn.addEventListener("click", () => {
+      hideWordPopover();
       state.tab = btn.dataset.tab;
       if (state.tab === "flashcard") { state.fcDeck = []; state.fcFlipped = false; }
       if (state.tab === "quiz") { state.quizDeck = []; }
@@ -2201,8 +2331,9 @@
     });
   });
 
-  // Keyboard shortcuts for Flashcards
+  // Keyboard shortcuts for Flashcards & Popover dismiss
   document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") hideWordPopover();
     if (state.tab !== "flashcard") return;
     if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
     if (e.code === "Space") {

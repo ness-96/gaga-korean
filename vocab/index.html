@@ -1178,20 +1178,125 @@
       cursor: pointer;
       transition: all 0.15s;
     }
-    .reading-hl:hover { background: var(--primary); color: #fff; }
-    .reading-pop {
-      margin: -4px 0 14px;
-      padding: 11px 14px;
-      border-radius: 12px;
+    .reading-hl:hover,
+    .reading-hl.active-tok { background: var(--primary); color: #fff; }
+    .reading-word {
+      cursor: pointer;
+      border-radius: 5px;
+      padding: 1px 2px;
+      transition: background-color 0.15s, color 0.15s;
+      border-bottom: 1px dotted rgba(124, 102, 168, 0.55);
+    }
+    .reading-word:hover,
+    .reading-word.active-tok {
       background: var(--primary-soft);
-      border: 1.5px solid var(--primary);
-      font-size: 13.5px;
+      color: var(--primary-hover);
+      border-bottom-color: var(--primary);
+    }
+    .word-popover {
+      position: fixed;
+      z-index: 200;
+      width: 295px;
+      max-width: calc(100vw - 24px);
+      background: var(--surface);
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 14px 36px rgba(45, 36, 56, 0.18);
+      padding: 12px 14px;
+      display: none;
+      line-height: 1.45;
+      pointer-events: auto;
+    }
+    .word-popover.show { display: block; animation: popFadeIn 0.12s ease-out; }
+    @keyframes popFadeIn {
+      from { opacity: 0; transform: translateY(3px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .popover-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+      padding-bottom: 7px;
+      border-bottom: 1px solid var(--border);
     }
+    .popover-title-wrap {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .popover-base {
+      font-family: var(--font-ko);
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--primary-hover);
+    }
+    .popover-tok {
+      font-family: var(--font-ko);
+      font-size: 11.5px;
+      color: var(--text-light);
+    }
+    .popover-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .popover-mini-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text-muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12.5px;
+    }
+    .popover-mini-btn:hover { background: var(--primary-soft); color: var(--primary-hover); }
+    .popover-meanings {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 13px;
+    }
+    .popover-meaning-ko {
+      font-family: var(--font-ko);
+      font-weight: 700;
+      color: var(--text);
+      font-size: 13px;
+    }
+    .popover-row {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      color: var(--text-muted);
+      font-size: 12.5px;
+    }
+    .popover-row.primary-lang {
+      color: var(--text);
+      font-weight: 700;
+      font-size: 13.5px;
+    }
+    .popover-lang-tag {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 4px;
+      flex-shrink: 0;
+      letter-spacing: 0.02em;
+    }
+    .popover-lang-tag.en { background: var(--primary-soft); color: var(--primary-hover); }
+    .popover-lang-tag.ru { background: #fce7f3; color: #be185d; }
+    .popover-lang-tag.uk { background: #fef3c7; color: #b45309; }
+    [data-theme="dark"] .popover-lang-tag.ru { background: rgba(236, 72, 153, 0.22); color: #f9a8d4; }
+    [data-theme="dark"] .popover-lang-tag.uk { background: rgba(245, 158, 11, 0.22); color: #fcd34d; }
+    [data-theme="dark"] .word-popover { box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5); }
     .reading-trans {
       background: var(--surface-soft);
       border-left: 4px solid var(--primary);
@@ -1472,8 +1577,11 @@
   <script src="data-img-i1.js?v=1"></script>
   <script src="data-img-b1.js?v=1"></script>
   <script src="data-img-b2.js?v=1"></script>
+  <div class="word-popover" id="wordPopover"></div>
+
   <script src="data-reading-i1.js?v=1"></script>
   <script src="data-reading-b2.js?v=1"></script>
-  <script src="app.js?v=10"></script>
+  <script src="data-reading-glossary.js?v=1"></script>
+  <script src="app.js?v=11"></script>
 </body>
 </html>
